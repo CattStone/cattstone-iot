@@ -32,6 +32,7 @@ function getPage(): Page {
 export function App() {
   const [page, setPage] = useState<Page>(getPage);
   const {signedIn, setSignedIn, signOut} = useHubSession();
+  const signingIn = HUB_MODE && !signedIn;
 
   useEffect(() => {
     const update = () => setPage(getPage());
@@ -98,8 +99,16 @@ export function App() {
         </div>
       </header>
 
-      <main id="main" className="mx-auto w-full max-w-7xl p-4 md:p-6">
-        {HUB_MODE && !signedIn ? (
+      <main
+        id="main"
+        className={cn(
+          // The rules editor runs edge to edge, with its sidebar as a rail.
+          page !== 'automations' || signingIn
+            ? 'mx-auto w-full max-w-7xl p-4 md:p-6'
+            : 'w-full',
+        )}
+      >
+        {signingIn ? (
           <SignIn onSignedIn={() => setSignedIn(true)} />
         ) : (
           <>
