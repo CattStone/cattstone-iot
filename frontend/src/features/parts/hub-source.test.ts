@@ -136,6 +136,29 @@ describe('createHubPartsSource', () => {
     expect(snapshot.parts[0].metrics[0].history).toEqual([]);
   });
 
+  it('waits for the hub to settle a command the bud is slow to confirm', async () => {
+    vi.useFakeTimers();
+    try {
+      // The hub expires an unconfirmed command after 10 s.
+      const startedAt = Date.now();
+      stubFetch(() => ({
+        status: 200,
+        body:
+          Date.now() - startedAt < 10_000
+            ? {id: 'c1', status: 'pending', reason: null}
+            : {id: 'c1', status: 'expired', reason: 'not_confirmed_in_time'},
+      }));
+      const result = createHubPartsSource().setControl('pump', 'power', 'off');
+      const settled = expect(result).rejects.toThrow(
+        'The bud did not confirm in time, so the hub cancelled the request.',
+      );
+      await vi.advanceTimersByTimeAsync(12_000);
+      await settled;
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('explains why the bud refused a command', async () => {
     stubFetch(() => ({
       status: 200,
