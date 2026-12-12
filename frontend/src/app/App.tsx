@@ -58,9 +58,7 @@ export function App() {
             'px-4 md:px-6',
           )}
         >
-          <span className="text-2xl font-bold tracking-tight text-primary">
-            mitty
-          </span>
+          <span className="font-serif text-2xl text-sea-800">mitty</span>
 
           <Separator orientation="vertical" className="hidden h-6 sm:block" />
 
