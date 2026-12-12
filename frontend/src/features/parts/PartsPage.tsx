@@ -29,7 +29,16 @@ export function PartsPage({
 }: {
   source?: PartsDataSource;
 }) {
-  const {data, loading, error, pending, refresh, setControl} = useParts(source);
+  const {
+    data,
+    loading,
+    error,
+    controlError,
+    dismissControlError,
+    pending,
+    refresh,
+    setControl,
+  } = useParts(source);
   const [minutes, setMinutes] = useState<number>(DEFAULT_MINUTES);
   const [cursor, setCursor] = useState<number | null>(null);
   // The window ends at the hub's time for the latest snapshot. Strips are
@@ -77,6 +86,16 @@ export function PartsPage({
       {error && (
         <Notice tone="destructive" icon={AlertTriangle}>
           {error}
+        </Notice>
+      )}
+      {controlError && (
+        <Notice tone="destructive" icon={AlertTriangle}>
+          <span className="flex flex-wrap items-center gap-x-3">
+            {controlError}
+            <Button size="sm" variant="ghost" onClick={dismissControlError}>
+              Dismiss
+            </Button>
+          </span>
         </Notice>
       )}
       {loading && !data ? (
