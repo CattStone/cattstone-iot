@@ -24,6 +24,10 @@ export interface Token {
   text: string;
   style: 'keyword' | 'word' | 'punct' | 'choice' | 'part' | 'value' | 'hole';
   open?: Opener;
+  /** A reading part's name and noun, such as Tank and level, apart. */
+  reading?: {name: string; noun: string};
+  /** The punctuation after an empty gap, which shows inside the gap's box. */
+  trailing?: string;
 }
 
 interface Gap {
@@ -126,7 +130,10 @@ function filled(
       const part = condition && reading(phrasebook, condition.reading);
       if (!condition || !part) return undefined;
       return [
-        token('part', `${part.name} ${part.noun}`, 'condition'),
+        {
+          ...token('part', `${part.name} ${part.noun}`, 'condition'),
+          reading: {name: part.name, noun: part.noun},
+        },
         token('choice', `is ${condition.op}`, 'op'),
         condition.number === undefined
           ? token('hole', 'a value', 'number')
@@ -187,6 +194,16 @@ export function tokens(draft: Draft, phrasebook: Phrasebook): Token[] {
       : [piece],
   );
 }
+
+/** Tokens to show: each empty gap takes the punctuation that follows it. */
+export const punctuateHoles = (list: Token[]): Token[] =>
+  list.flatMap((token, i) => {
+    if (token.style === 'punct' && list[i - 1]?.style === 'hole') return [];
+    const next = list[i + 1];
+    return token.style === 'hole' && next?.style === 'punct'
+      ? [{...token, trailing: next.text}]
+      : [token];
+  });
 
 /** What to open next: the first empty spot in reading order. */
 export const firstHole = (draft: Draft, phrasebook: Phrasebook) =>
