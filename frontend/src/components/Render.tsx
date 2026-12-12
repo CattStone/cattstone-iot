@@ -1,8 +1,9 @@
 import {cn} from '@/lib/utils.ts';
 
+// Kept as separate files, so the JS bundle carries only their URLs.
 const RENDERS = import.meta.glob('../assets/renders/*.svg', {
   eager: true,
-  query: '?url',
+  query: '?url&no-inline',
   import: 'default',
 }) as Record<string, string>;
 
