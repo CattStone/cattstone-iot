@@ -4,6 +4,7 @@
 #include <cctype>
 #include <fstream>
 #include <map>
+#include <optional>
 #include <sstream>
 #include <system_error>
 
@@ -12,6 +13,12 @@ namespace fs = std::filesystem;
 namespace mitty {
 
 namespace {
+
+std::string toLower(std::string s) {
+  std::transform(s.begin(), s.end(), s.begin(),
+                 [](unsigned char c) { return std::tolower(c); });
+  return s;
+}
 
 const char* mimeFor(const std::string& ext) {
   static const std::map<std::string, const char*> types = {
@@ -61,6 +68,33 @@ void addSecurityHeaders(HttpResponse& r) {
   r.headers["Referrer-Policy"] = "no-referrer";
 }
 
+// Whether an Accept-Encoding value lists gzip with a nonzero weight.
+bool acceptsGzip(const std::string& acceptEncoding) {
+  auto trim = [](std::string s) {
+    const char* space = " \t";
+    size_t start = s.find_first_not_of(space);
+    if (start == std::string::npos) return std::string();
+    return s.substr(start, s.find_last_not_of(space) - start + 1);
+  };
+  std::stringstream items(toLower(acceptEncoding));
+  std::string item;
+  while (std::getline(items, item, ',')) {
+    std::stringstream parts(item);
+    std::string coding;
+    std::getline(parts, coding, ';');
+    if (trim(coding) != "gzip") continue;
+    std::string param;
+    while (std::getline(parts, param, ';')) {
+      param = trim(param);
+      if (param.size() > 2 && param[0] == 'q' && param[1] == '=' &&
+          param.find_first_not_of("0.", 2) == std::string::npos)
+        return false;
+    }
+    return true;
+  }
+  return false;
+}
+
 }  // namespace
 
 StaticSite::StaticSite(const std::string& rootDir) {
@@ -102,45 +136,59 @@ HttpResponse StaticSite::handle(const HttpRequest& req) const {
   }
   if (relative.empty()) relative = "index.html";
 
-  auto load = [&](const fs::path& rel, HttpResponse& out) -> bool {
+  // Returns the path of root_/rel if it resolves, after following any
+  // symlinks, to a regular file inside the root that is small enough to serve.
+  auto find = [&](const fs::path& rel) -> std::optional<fs::path> {
     std::error_code ec;
     fs::path candidate = fs::weakly_canonical(root_ / rel, ec);
-    if (ec) return false;
-    // The resolved file (after following any symlinks) must still be
-    // inside the root.
+    if (ec) return std::nullopt;
     auto mismatch = std::mismatch(root_.begin(), root_.end(), candidate.begin(),
                                   candidate.end());
-    if (mismatch.first != root_.end()) return false;
-    if (!fs::is_regular_file(candidate, ec) || ec) return false;
+    if (mismatch.first != root_.end()) return std::nullopt;
+    if (!fs::is_regular_file(candidate, ec) || ec) return std::nullopt;
     uintmax_t size = fs::file_size(candidate, ec);
-    if (ec || size > kMaxFileBytes) return false;
-    std::ifstream in(candidate, std::ios::binary);
-    if (!in) return false;
+    if (ec || size > kMaxFileBytes) return std::nullopt;
+    return candidate;
+  };
+  auto read = [](const fs::path& file) -> std::optional<std::string> {
+    std::ifstream in(file, std::ios::binary);
+    if (!in) return std::nullopt;
     std::ostringstream buf;
     buf << in.rdbuf();
-    out.status = 200;
-    out.body = buf.str();
-    std::string ext = candidate.extension().string();
-    std::transform(ext.begin(), ext.end(), ext.begin(),
-                   [](unsigned char c) { return std::tolower(c); });
-    out.contentType = mimeFor(ext);
-    return true;
+    return buf.str();
   };
 
-  HttpResponse res;
-  bool isIndex = false;
-  if (!load(relative, res)) {
+  std::optional<fs::path> file = find(relative);
+  if (!file) {
     // Paths without a file extension are treated as dashboard routes and
     // get index.html.
     if (lastSegment.find('.') != std::string::npos)
       return textError(404, "Not found.");
-    if (!load("index.html", res)) return textError(404, "Not found.");
-    isIndex = true;
+    relative = "index.html";
+    file = find(relative);
+    if (!file) return textError(404, "Not found.");
   }
-  if (relative == fs::path("index.html")) isIndex = true;
 
-  const std::string first = relative.empty() ? "" : relative.begin()->string();
-  if (!isIndex && first == "assets") {
+  HttpResponse res;
+  res.status = 200;
+  res.contentType = mimeFor(toLower(relative.extension().string()));
+
+  // The dashboard build writes a gzipped copy next to each JS, CSS and HTML
+  // file. Vary goes on both encodings so a cache never hands the gzipped copy
+  // to a client that did not ask for it.
+  if (std::optional<fs::path> gz = find(relative.string() + ".gz")) {
+    res.headers["Vary"] = "Accept-Encoding";
+    if (acceptsGzip(req.header("accept-encoding"))) {
+      res.headers["Content-Encoding"] = "gzip";
+      file = gz;
+    }
+  }
+  std::optional<std::string> body = read(*file);
+  if (!body) return textError(404, "Not found.");
+  res.body = std::move(*body);
+
+  // A route that fell back to index.html no longer starts with "assets".
+  if (*relative.begin() == "assets") {
     res.headers["Cache-Control"] =
         "public, max-age=31536000, immutable";  // Vite file names include a
                                                 // hash
