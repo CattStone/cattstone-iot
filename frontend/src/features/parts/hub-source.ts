@@ -214,6 +214,9 @@ export function createHubPartsSource(baseUrl = ''): PartsDataSource {
   // The hub's clock decides whether a command has expired, so use its time
   // rather than this device's.
   let clockOffsetMs = 0;
+  // Each part's history as of `untilMs` in hub time, so a refresh asks only
+  // for what came after. The hub never changes a point once recorded.
+  const loaded = new Map<string, {points: WirePoint[]; untilMs: number}>();
 
   function request(path: string, init?: RequestInit) {
     return hubRequest(path, init, baseUrl);
@@ -237,31 +240,55 @@ export function createHubPartsSource(baseUrl = ''): PartsDataSource {
     return wire.points;
   }
 
+  async function fullDay(part: WirePart, toMs: number, signal?: AbortSignal) {
+    const fromMs = toMs - HISTORY_MS;
+    const midMs = fromMs + HISTORY_MS / 2;
+    // The hub includes both ends of a range, so the halves must not share one.
+    const halves = await Promise.all([
+      pointsBetween(part, fromMs, midMs, signal),
+      pointsBetween(part, midMs + 1, toMs, signal),
+    ]);
+    return halves.flat();
+  }
+
+  async function updatedPoints(
+    part: WirePart,
+    toMs: number,
+    signal?: AbortSignal,
+  ) {
+    const known = loaded.get(part.id);
+    if (!known) return fullDay(part, toMs, signal);
+    const added = await pointsBetween(part, known.untilMs + 1, toMs, signal);
+    // A full page means more points arrived than one request returns, so the
+    // page fell too far behind to fill the gap.
+    if (added.length >= HISTORY_LIMIT) return fullDay(part, toMs, signal);
+    return [...known.points, ...added];
+  }
+
   async function historyFor(
     part: WirePart,
     toMs: number,
     signal?: AbortSignal,
   ) {
-    const fromMs = toMs - HISTORY_MS;
-    const midMs = fromMs + HISTORY_MS / 2;
+    let points = loaded.get(part.id)?.points ?? [];
     try {
-      // The hub includes both ends of a range, so the halves must not share one.
-      const halves = await Promise.all([
-        pointsBetween(part, fromMs, midMs, signal),
-        pointsBetween(part, midMs + 1, toMs, signal),
-      ]);
-      return halves.flat().map(point => ({
-        at: point.at,
-        value: point.value,
-        ...(part.kind === 'actor'
-          ? {source: point.source === 'person' ? 'person' : 'system'}
-          : {}),
-      })) as HistoryPoint[];
+      const startMs = toMs - HISTORY_MS;
+      points = (await updatedPoints(part, toMs, signal)).filter(
+        point => Date.parse(point.at) >= startMs,
+      );
+      loaded.set(part.id, {points, untilMs: toMs});
     } catch (error) {
       if (error instanceof HubAuthError || signal?.aborted) throw error;
-      // One part's history failing should not hide the rest of the page.
-      return [] as HistoryPoint[];
+      // One part's history failing should not hide the rest of the page, and
+      // the next refresh fills the gap.
     }
+    return points.map(point => ({
+      at: point.at,
+      value: point.value,
+      ...(part.kind === 'actor'
+        ? {source: point.source === 'person' ? 'person' : 'system'}
+        : {}),
+    })) as HistoryPoint[];
   }
 
   async function getSnapshot(signal?: AbortSignal) {
@@ -271,6 +298,8 @@ export function createHubPartsSource(baseUrl = ''): PartsDataSource {
     const histories = await Promise.all(
       space.parts.map(part => historyFor(part, generatedMs, signal)),
     );
+    const current = new Set(space.parts.map(part => part.id));
+    for (const id of loaded.keys()) if (!current.has(id)) loaded.delete(id);
     const buildNames: BuildNames = new Map(
       space.builds.map(build => [build.id, build.name] as [string, string]),
     );
