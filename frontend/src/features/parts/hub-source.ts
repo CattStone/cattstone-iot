@@ -87,9 +87,10 @@ const HISTORY_MS = 24 * 60 * 60 * 1000;
  * every 30 s, about 2,880 a day, so a day takes two requests.
  */
 const HISTORY_LIMIT = 2000;
-const COMMAND_WAIT_MS = 6000;
 const COMMAND_POLL_MS = 300;
 const COMMAND_TTL_MS = 10000;
+/** Time past expiry for the hub to settle a command, which it checks every 100 ms. */
+const COMMAND_SETTLE_MARGIN_MS = 2000;
 
 const FAILURE_TEXT: Record<string, string> = {
   bud_offline: 'The bud went offline before it confirmed.',
@@ -318,9 +319,9 @@ export function createHubPartsSource(baseUrl = ''): PartsDataSource {
       },
     )) as WireCommand;
 
-    // The hub accepts a request before the bud confirms it. Wait briefly so
-    // problems show up on the page.
-    const deadline = Date.now() + COMMAND_WAIT_MS;
+    // The hub accepts a request before the bud confirms it, and settles it by
+    // its expiry at the latest. Wait for that, so the page shows the outcome.
+    const deadline = Date.now() + COMMAND_TTL_MS + COMMAND_SETTLE_MARGIN_MS;
     let command = created;
     while (command.status === 'pending' && Date.now() < deadline) {
       await sleep(COMMAND_POLL_MS);
