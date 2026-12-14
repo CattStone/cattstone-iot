@@ -772,6 +772,58 @@ int main() {
          fs::remove_all(fs::temp_directory_path() / "mitty-static-secret");
        });
 
+  test("static site sends a gzipped copy only to clients that accept gzip", [] {
+    namespace fs = std::filesystem;
+    fs::path root = fs::temp_directory_path() / "mitty-static-gzip-test";
+    fs::remove_all(root);
+    fs::create_directories(root / "assets");
+    std::ofstream(root / "index.html") << "<html>hi</html>";
+    std::ofstream(root / "index.html.gz") << "gzipped html";
+    std::ofstream(root / "assets" / "app-abc123.js") << "console.log(1)";
+    std::ofstream(root / "assets" / "app-abc123.js.gz") << "gzipped js";
+    std::ofstream(root / "assets" / "logo.svg") << "<svg/>";
+
+    StaticSite site(root.string());
+    HttpRequest req;
+    req.method = "GET";
+    req.path = "/assets/app-abc123.js";
+    req.headers["accept-encoding"] = "gzip, deflate";
+    HttpResponse res = site.handle(req);
+    CHECK(res.status == 200 && res.body == "gzipped js");
+    CHECK(res.headers["Content-Encoding"] == "gzip");
+    CHECK(res.headers["Vary"] == "Accept-Encoding");
+    CHECK(res.contentType.find("text/javascript") == 0);
+    CHECK(res.headers["Cache-Control"].find("immutable") != std::string::npos);
+
+    req.path = "/some/route";
+    res = site.handle(req);
+    CHECK(res.body == "gzipped html");
+    CHECK(res.contentType.find("text/html") == 0);
+    CHECK(res.headers["Cache-Control"] == "no-cache");
+    req.path = "/assets/route";
+    CHECK(site.handle(req).headers["Cache-Control"] == "no-cache");
+
+    for (const char* refused :
+         {"", "deflate, br", "gzip;q=0", "br, GZIP ; Q=0.000"}) {
+      req.path = "/assets/app-abc123.js";
+      req.headers["accept-encoding"] = refused;
+      res = site.handle(req);
+      CHECK(res.body == "console.log(1)");
+      CHECK(res.headers.count("Content-Encoding") == 0);
+      CHECK(res.headers["Vary"] == "Accept-Encoding");
+    }
+    req.headers["accept-encoding"] = "br, GZIP;q=0.5";
+    CHECK(site.handle(req).body == "gzipped js");
+
+    req.path = "/assets/logo.svg";
+    res = site.handle(req);
+    CHECK(res.body == "<svg/>");
+    CHECK(res.headers.count("Content-Encoding") == 0);
+    CHECK(res.headers.count("Vary") == 0);
+
+    fs::remove_all(root);
+  });
+
   test("checker accepts the format's example",
        [] { CHECK(problemIn(kExampleRules) == "ok"); });
 

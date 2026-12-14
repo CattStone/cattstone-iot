@@ -16,7 +16,7 @@ GitHub Actions runs the same build and tests on every push that changes `hub/` (
 
 ## Run with the dashboard
 
-1. Build the dashboard in hub mode: `cd frontend/mitty-dashboard && npm ci && npm run build:hub`. That creates `frontend/mitty-dashboard/dist`.
+1. Build the dashboard in hub mode: `cd frontend/mitty-dashboard && npm ci && npm run build:hub`. That creates `frontend/mitty-dashboard/dist`, with a gzipped `.gz` copy of each JS, CSS and HTML file. The hub sends a copy to browsers that accept gzip.
 2. Start the hub:
 
 ```bash
