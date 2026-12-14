@@ -6,7 +6,7 @@ Mitty is in development, with the MVP due by June 2027. Try the [live mockup](ht
 
 ## Project links
 
-- [Github Project](https://github.com/users/ch0c0k1tty/projects/1)
+- [Github Project](https://github.com/orgs/CattStone/projects/2)
 - [Functional Specifications](https://docs.google.com/document/d/1hRhzMk34AVrnLM9rXN4y00WUQHdEEoWXz_1VbcZZ7YQ/edit?usp=sharing)
 - [Design Document](https://docs.google.com/document/d/1lzYyyDJ7No_QjC7fQJRYKRFx_E3lxT3QDqPlWhD_4Zs/edit?usp=sharing)
 - [Notion Page](https://app.notion.com/p/HomeBase-3ed0d6dc3a9780479cd5ee0eef1e064b?source=copy_link)
@@ -101,7 +101,7 @@ Mitty is open source and lives in two public repositories:
 
 ## Contributing
 
-Mitty is built by the CattStone team. The code is public, but this repository doesn't accept outside contributions. To report a bug, open an issue here. Team members, see [CONTRIBUTING.md](CONTRIBUTING.md).
+Mitty is built by the [CattStone](https://github.com/CattStone) team. The code is public, but this repository doesn't accept outside contributions. Team members, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
