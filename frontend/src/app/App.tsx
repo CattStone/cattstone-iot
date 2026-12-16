@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {Cpu, Workflow, Moon, Sun, Wifi, LayoutDashboard} from 'lucide-react';
+import {Cpu, Workflow, Wifi, LayoutDashboard} from 'lucide-react';
 
 import {Button} from '@/components/ui/button.tsx';
 import {Badge} from '@/components/ui/badge.tsx';
@@ -11,6 +11,9 @@ import {DashboardPage} from '@/features/dashboard/DashboardPage.tsx';
 import {SignIn} from '@/features/hub/SignIn.tsx';
 import {useHubSession} from '@/features/hub/use-hub-session.ts';
 import {HUB_MODE} from '@/features/hub/token.ts';
+import {cn} from '@/lib/utils.ts';
+
+import {ThemeToggle} from './ThemeToggle.tsx';
 
 type Page = 'dashboard' | 'automations' | 'parts';
 
@@ -26,32 +29,10 @@ function getPage(): Page {
   return pages.some(page => page.id === hash) ? (hash as Page) : 'dashboard';
 }
 
-function ThemeToggle() {
-  const [dark, setDark] = useState(
-    () => localStorage.getItem('mitty-theme') === 'dark',
-  );
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', dark);
-    localStorage.setItem('mitty-theme', dark ? 'dark' : 'light');
-  }, [dark]);
-
-  return (
-    <Button
-      variant="ghost"
-      size="icon"
-      aria-label="Toggle dark mode"
-      aria-pressed={dark}
-      onClick={() => setDark(!dark)}
-    >
-      {dark ? <Moon className="size-4" /> : <Sun className="size-4" />}
-    </Button>
-  );
-}
-
 export function App() {
   const [page, setPage] = useState<Page>(getPage);
   const {signedIn, setSignedIn, signOut} = useHubSession();
+  const signingIn = HUB_MODE && !signedIn;
 
   useEffect(() => {
     const update = () => setPage(getPage());
@@ -66,11 +47,19 @@ export function App() {
         Skip to content
       </a>
 
-      <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur">
-        <div className="flex min-h-16 flex-wrap items-center gap-4 px-4 md:px-6">
-          <span className="text-2xl font-bold tracking-tight text-primary">
-            mitty
-          </span>
+      <header
+        className={cn(
+          'sticky top-0 z-50 border-b',
+          'bg-background/95 backdrop-blur',
+        )}
+      >
+        <div
+          className={cn(
+            'flex min-h-16 flex-wrap items-center gap-4',
+            'px-4 md:px-6',
+          )}
+        >
+          <span className="font-serif text-2xl text-sea-800">mitty</span>
 
           <Separator orientation="vertical" className="hidden h-6 sm:block" />
 
@@ -110,8 +99,16 @@ export function App() {
         </div>
       </header>
 
-      <main id="main" className="mx-auto w-full max-w-7xl p-4 md:p-6">
-        {HUB_MODE && !signedIn ? (
+      <main
+        id="main"
+        className={cn(
+          // The rules editor runs edge to edge, with its sidebar as a rail.
+          page !== 'automations' || signingIn
+            ? 'mx-auto w-full max-w-7xl p-4 md:p-6'
+            : 'w-full',
+        )}
+      >
+        {signingIn ? (
           <SignIn onSignedIn={() => setSignedIn(true)} />
         ) : (
           <>
