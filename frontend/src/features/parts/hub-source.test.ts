@@ -53,12 +53,12 @@ const HISTORY = {
 };
 
 /** Answers a history request as the hub does, with the points in its range. */
-function historyIn(url: string) {
+function historyIn(url: string, points = HISTORY.points) {
   const query = new URL(url, 'http://hub').searchParams;
   const from = Date.parse(query.get('from') ?? '');
   const to = Date.parse(query.get('to') ?? '');
   return {
-    points: HISTORY.points.filter(point => {
+    points: points.filter(point => {
       const at = Date.parse(point.at);
       return at >= from && at <= to;
     }),
@@ -124,6 +124,94 @@ describe('createHubPartsSource', () => {
       ['2025-12-31T12:00:00.000Z', '2026-01-01T00:00:00.000Z'],
       ['2026-01-01T00:00:00.001Z', '2026-01-01T12:00:00.000Z'],
     ]);
+  });
+
+  describe('on a later snapshot', () => {
+    /** Serves the space as of `now`, and the points in each requested range. */
+    function hubAt(clock: {now: string; points: typeof HISTORY.points}) {
+      return stubFetch(url => ({
+        status: 200,
+        body: url.startsWith('/api/v1/space')
+          ? {...SPACE, generatedAt: clock.now}
+          : historyIn(url, clock.points),
+      }));
+    }
+
+    const soilRanges = (calls: {url: string}[]) =>
+      calls
+        .map(call => new URL(call.url, 'http://hub'))
+        .filter(url => url.pathname === '/api/v1/parts/soil/readings')
+        .map(url => [url.searchParams.get('from'), url.searchParams.get('to')]);
+
+    it('asks only for points since the last snapshot', async () => {
+      const clock = {now: '2026-01-01T12:00:00Z', points: HISTORY.points};
+      const calls = hubAt(clock);
+      const source = createHubPartsSource();
+      await source.getSnapshot();
+      clock.now = '2026-01-01T12:00:05Z';
+      clock.points = [
+        ...HISTORY.points,
+        {at: '2026-01-01T12:00:03Z', value: 41, source: 'system'},
+      ];
+      const snapshot = await source.getSnapshot();
+
+      expect(soilRanges(calls).at(-1)).toEqual([
+        '2026-01-01T12:00:00.001Z',
+        '2026-01-01T12:00:05.000Z',
+      ]);
+      expect(soilRanges(calls)).toHaveLength(3);
+      expect(snapshot.parts[0].metrics[0].history.map(p => p.value)).toEqual([
+        35, 40, 41,
+      ]);
+    });
+
+    it('drops points older than a day', async () => {
+      const clock = {now: '2026-01-01T12:00:00Z', points: HISTORY.points};
+      hubAt(clock);
+      const source = createHubPartsSource();
+      await source.getSnapshot();
+      clock.now = '2026-01-02T02:00:00Z';
+      const snapshot = await source.getSnapshot();
+
+      expect(snapshot.parts[0].metrics[0].history.map(p => p.at)).toEqual([
+        '2026-01-01T11:00:00Z',
+      ]);
+    });
+
+    it("keeps a part's history when its refresh fails", async () => {
+      const source = createHubPartsSource();
+      hubAt({now: '2026-01-01T12:00:00Z', points: HISTORY.points});
+      await source.getSnapshot();
+      stubFetch(url =>
+        url.startsWith('/api/v1/space')
+          ? {status: 200, body: {...SPACE, generatedAt: '2026-01-01T12:00:05Z'}}
+          : {status: 500, body: {}},
+      );
+      const snapshot = await source.getSnapshot();
+
+      expect(snapshot.parts[0].metrics[0].history).toHaveLength(2);
+    });
+
+    it('reloads the whole day when a refresh returns a full page', async () => {
+      const clock = {now: '2026-01-01T12:00:00Z', points: HISTORY.points};
+      const calls = hubAt(clock);
+      const source = createHubPartsSource();
+      await source.getSnapshot();
+      clock.now = '2026-01-02T04:00:00Z';
+      clock.points = Array.from({length: 2000}, (_, i) => ({
+        at: new Date(
+          Date.parse('2026-01-01T12:00:01Z') + i * 1000,
+        ).toISOString(),
+        value: 50,
+        source: 'system',
+      }));
+      await source.getSnapshot();
+
+      expect(soilRanges(calls).slice(3)).toEqual([
+        ['2026-01-01T04:00:00.000Z', '2026-01-01T16:00:00.000Z'],
+        ['2026-01-01T16:00:00.001Z', '2026-01-02T04:00:00.000Z'],
+      ]);
+    });
   });
 
   it("shows a part with no history when its history doesn't load", async () => {
