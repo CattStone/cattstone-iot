@@ -1,6 +1,20 @@
 # Repo Conventions
 
-## Feature Branches
+## Pull Requests
+
+### PR Reviews
+
+Pull requests require at least one review from someone other than the author of the pull request.
+
+### Linked Issues
+
+Pull requests may not close issues that are not assigned to the author of the pull request. If an issue has additional assignees other than the author, then it is recommended to request reviews from co-assignees.
+
+---
+
+## Branches
+
+### Feature Branches
 
 All branches besides ```main``` and dev branches must follow the following format:
 
@@ -16,7 +30,10 @@ All branches besides ```main``` and dev branches must follow the following forma
 
 * **sub-feature**: only lowercase letters and hyphens
 
-Pull requests from feature branches must be reviewed by someone other than the author of the pull request.
+### Dev Branches
+
+Changes made to a dev branch cannot be directly merged into 'main'. A feature branch must be created from a dev branch
+before opening a pull request from the feature branch. Dev branches can only be pushed to by the owner of the dev branch.
 
 ---
 
@@ -36,19 +53,6 @@ must be written like a command or directive.
 
 ---
 
-## Dev Branches
-
-Changes made to a dev branch cannot be directly merged into 'main'. A feature branch must be created from a dev branch 
-before opening a pull request from the feature branch.
-
----
-
-## Fork Contributions Prohibited
-
-No pull requests made from a fork of the repository will be approved.
-
----
-
 ## Code Style
 
 Code follows Google's style guides. C and C++ follow the [C++ Style Guide](https://google.github.io/styleguide/cppguide.html), TypeScript follows the [TypeScript Style Guide](https://google.github.io/styleguide/tsguide.html), and shell scripts follow the [Shell Style Guide](https://google.github.io/styleguide/shellguide.html).
@@ -56,3 +60,9 @@ Code follows Google's style guides. C and C++ follow the [C++ Style Guide](https
 Formatters handle layout. Format C and C++ with `clang-format -i <files>`, which reads `.clang-format` at the repository root. Format TypeScript with `npm run format` in `frontend/mitty-dashboard`, which reads that folder's `.prettierrc`.
 
 Formatters do not rename anything, so names follow the guides by hand. In C++, for example, functions are `PascalCase`, class data members end in an underscore, and source files end in `.cc` and `.h`.
+
+---
+
+## Fork Contributions Prohibited
+
+No pull requests made from a fork of the repository will be approved.
