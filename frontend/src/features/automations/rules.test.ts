@@ -15,7 +15,13 @@ import {
   type HubPart,
   type Phrasebook,
 } from './phrasebook.ts';
-import {firstHole, openerKey, tokens, type Token} from './sentence.ts';
+import {
+  firstHole,
+  openerKey,
+  punctuateHoles,
+  tokens,
+  type Token,
+} from './sentence.ts';
 import {HubError} from '@/features/hub/request.ts';
 import {HubAuthError, setHubToken} from '@/features/hub/token.ts';
 import {stubBrowser, stubFetch} from '@/test/hub-stubs.ts';
@@ -185,6 +191,28 @@ describe('sentences', () => {
       ['Plant pump', 'part', 'target:part'],
       ['off', 'choice', 'target:value'],
       ['.', 'punct', undefined],
+    ]);
+  });
+
+  it('puts the punctuation after an empty gap inside it', () => {
+    const shown = (values: Values) =>
+      punctuateHoles(tokens(d('while', values), DEMO)).map(t => [
+        t.text,
+        t.style,
+        t.trailing,
+      ]);
+    expect(shown({})).toStrictEqual([
+      ['While', 'keyword', undefined],
+      ['this is true', 'hole', ','],
+      ['keep something this way', 'hole', '.'],
+    ]);
+    expect(shown({condition: tankLow})).toStrictEqual([
+      ['While', 'keyword', undefined],
+      ['Tank level', 'part', undefined],
+      ['is below', 'choice', undefined],
+      ['15%', 'value', undefined],
+      [',', 'punct', undefined],
+      ['keep something this way', 'hole', '.'],
     ]);
   });
 
