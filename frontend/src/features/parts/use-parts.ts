@@ -8,6 +8,8 @@ export function useParts(source: PartsDataSource, refreshMs = 5_000) {
   const [data, setData] = useState<PartsSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // Kept apart from `error` so a background refresh doesn't clear it.
+  const [controlError, setControlError] = useState<string | null>(null);
   const [pending, setPending] = useState<string | null>(null);
 
   const refresh = useCallback(
@@ -33,12 +35,14 @@ export function useParts(source: PartsDataSource, refreshMs = 5_000) {
     async (partId: string, metricId: string, value: ReadingValue) => {
       const key = `${partId}.${metricId}`;
       setPending(key);
-      setError(null);
+      setControlError(null);
       try {
         await source.setControl(partId, metricId, value);
         await refresh();
       } catch (e) {
-        setError(e instanceof Error ? e.message : 'Could not update control');
+        setControlError(
+          e instanceof Error ? e.message : 'Could not update control',
+        );
       } finally {
         setPending(null);
       }
@@ -46,5 +50,16 @@ export function useParts(source: PartsDataSource, refreshMs = 5_000) {
     [source, refresh],
   );
 
-  return {data, loading, error, pending, refresh, setControl};
+  const dismissControlError = useCallback(() => setControlError(null), []);
+
+  return {
+    data,
+    loading,
+    error,
+    controlError,
+    dismissControlError,
+    pending,
+    refresh,
+    setControl,
+  };
 }

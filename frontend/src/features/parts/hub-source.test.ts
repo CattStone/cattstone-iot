@@ -46,8 +46,24 @@ const SPACE = {
 };
 
 const HISTORY = {
-  points: [{at: '2026-01-01T11:00:00Z', value: 40, source: 'person'}],
+  points: [
+    {at: '2026-01-01T01:00:00Z', value: 35, source: 'system'},
+    {at: '2026-01-01T11:00:00Z', value: 40, source: 'person'},
+  ],
 };
+
+/** Answers a history request as the hub does, with the points in its range. */
+function historyIn(url: string) {
+  const query = new URL(url, 'http://hub').searchParams;
+  const from = Date.parse(query.get('from') ?? '');
+  const to = Date.parse(query.get('to') ?? '');
+  return {
+    points: HISTORY.points.filter(point => {
+      const at = Date.parse(point.at);
+      return at >= from && at <= to;
+    }),
+  };
+}
 
 describe('createHubPartsSource', () => {
   beforeEach(() => {
@@ -59,7 +75,7 @@ describe('createHubPartsSource', () => {
   it('turns the hub space into a snapshot', async () => {
     stubFetch(url => ({
       status: 200,
-      body: url.startsWith('/api/v1/space') ? SPACE : HISTORY,
+      body: url.startsWith('/api/v1/space') ? SPACE : historyIn(url),
     }));
     const snapshot = await createHubPartsSource().getSnapshot();
 
@@ -76,11 +92,12 @@ describe('createHubPartsSource', () => {
       max: 100,
     });
     expect(soil.metrics[0].history).toEqual([
+      {at: '2026-01-01T01:00:00Z', value: 35},
       {at: '2026-01-01T11:00:00Z', value: 40},
     ]);
     expect(pump).toMatchObject({type: 'Water pump', status: 'offline'});
     expect(pump.metrics[0]).toMatchObject({id: 'power', writable: true});
-    expect(pump.metrics[0].history[0].source).toBe('person');
+    expect(pump.metrics[0].history[1].source).toBe('person');
 
     expect(snapshot.buds[0].fallbackActions).toEqual([
       'Turn pump off if the hub connection is lost',
@@ -92,6 +109,23 @@ describe('createHubPartsSource', () => {
     expect(snapshot.notices).toEqual(['Pump is offline.']);
   });
 
+  it('asks for the last day in two halves that meet without overlap', async () => {
+    const calls = stubFetch(url => ({
+      status: 200,
+      body: url.startsWith('/api/v1/space') ? SPACE : historyIn(url),
+    }));
+    await createHubPartsSource().getSnapshot();
+
+    const ranges = calls
+      .map(call => new URL(call.url, 'http://hub'))
+      .filter(url => url.pathname === '/api/v1/parts/soil/readings')
+      .map(url => [url.searchParams.get('from'), url.searchParams.get('to')]);
+    expect(ranges).toEqual([
+      ['2025-12-31T12:00:00.000Z', '2026-01-01T00:00:00.000Z'],
+      ['2026-01-01T00:00:00.001Z', '2026-01-01T12:00:00.000Z'],
+    ]);
+  });
+
   it("shows a part with no history when its history doesn't load", async () => {
     stubFetch(url =>
       url.startsWith('/api/v1/space')
@@ -100,6 +134,29 @@ describe('createHubPartsSource', () => {
     );
     const snapshot = await createHubPartsSource().getSnapshot();
     expect(snapshot.parts[0].metrics[0].history).toEqual([]);
+  });
+
+  it('waits for the hub to settle a command the bud is slow to confirm', async () => {
+    vi.useFakeTimers();
+    try {
+      // The hub expires an unconfirmed command after 10 s.
+      const startedAt = Date.now();
+      stubFetch(() => ({
+        status: 200,
+        body:
+          Date.now() - startedAt < 10_000
+            ? {id: 'c1', status: 'pending', reason: null}
+            : {id: 'c1', status: 'expired', reason: 'not_confirmed_in_time'},
+      }));
+      const result = createHubPartsSource().setControl('pump', 'power', 'off');
+      const settled = expect(result).rejects.toThrow(
+        'The bud did not confirm in time, so the hub cancelled the request.',
+      );
+      await vi.advanceTimersByTimeAsync(12_000);
+      await settled;
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('explains why the bud refused a command', async () => {

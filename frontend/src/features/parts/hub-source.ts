@@ -82,9 +82,15 @@ type BuildNames = Map<string, string>;
  */
 export const MANUAL_RUN_SECONDS = 10;
 const HISTORY_MS = 24 * 60 * 60 * 1000;
-const COMMAND_WAIT_MS = 6000;
+/**
+ * The hub returns at most 2,000 points a request and keeps a sensor point
+ * every 30 s, about 2,880 a day, so a day takes two requests.
+ */
+const HISTORY_LIMIT = 2000;
 const COMMAND_POLL_MS = 300;
 const COMMAND_TTL_MS = 10000;
+/** Time past expiry for the hub to settle a command, which it checks every 100 ms. */
+const COMMAND_SETTLE_MARGIN_MS = 2000;
 
 const FAILURE_TEXT: Record<string, string> = {
   bud_offline: 'The bud went offline before it confirmed.',
@@ -213,18 +219,38 @@ export function createHubPartsSource(baseUrl = ''): PartsDataSource {
     return hubRequest(path, init, baseUrl);
   }
 
-  async function historyFor(
+  async function pointsBetween(
     part: WirePart,
-    fromIso: string,
+    fromMs: number,
+    toMs: number,
     signal?: AbortSignal,
   ) {
     const endpoint = part.kind === 'sensor' ? 'readings' : 'state-history';
-    const query = new URLSearchParams({from: fromIso, limit: '2000'});
+    const query = new URLSearchParams({
+      from: new Date(fromMs).toISOString(),
+      to: new Date(toMs).toISOString(),
+      limit: String(HISTORY_LIMIT),
+    });
     const id = encodeURIComponent(part.id);
     const path = `/api/v1/parts/${id}/${endpoint}?${query}`;
+    const wire = (await request(path, {signal})) as WireHistory;
+    return wire.points;
+  }
+
+  async function historyFor(
+    part: WirePart,
+    toMs: number,
+    signal?: AbortSignal,
+  ) {
+    const fromMs = toMs - HISTORY_MS;
+    const midMs = fromMs + HISTORY_MS / 2;
     try {
-      const wire = (await request(path, {signal})) as WireHistory;
-      return wire.points.map(point => ({
+      // The hub includes both ends of a range, so the halves must not share one.
+      const halves = await Promise.all([
+        pointsBetween(part, fromMs, midMs, signal),
+        pointsBetween(part, midMs + 1, toMs, signal),
+      ]);
+      return halves.flat().map(point => ({
         at: point.at,
         value: point.value,
         ...(part.kind === 'actor'
@@ -242,9 +268,8 @@ export function createHubPartsSource(baseUrl = ''): PartsDataSource {
     const space = (await request('/api/v1/space', {signal})) as WireSpace;
     const generatedMs = Date.parse(space.generatedAt);
     clockOffsetMs = generatedMs - Date.now();
-    const fromIso = new Date(generatedMs - HISTORY_MS).toISOString();
     const histories = await Promise.all(
-      space.parts.map(part => historyFor(part, fromIso, signal)),
+      space.parts.map(part => historyFor(part, generatedMs, signal)),
     );
     const buildNames: BuildNames = new Map(
       space.builds.map(build => [build.id, build.name] as [string, string]),
@@ -294,9 +319,9 @@ export function createHubPartsSource(baseUrl = ''): PartsDataSource {
       },
     )) as WireCommand;
 
-    // The hub accepts a request before the bud confirms it. Wait briefly so
-    // problems show up on the page.
-    const deadline = Date.now() + COMMAND_WAIT_MS;
+    // The hub accepts a request before the bud confirms it, and settles it by
+    // its expiry at the latest. Wait for that, so the page shows the outcome.
+    const deadline = Date.now() + COMMAND_TTL_MS + COMMAND_SETTLE_MARGIN_MS;
     let command = created;
     while (command.status === 'pending' && Date.now() < deadline) {
       await sleep(COMMAND_POLL_MS);
