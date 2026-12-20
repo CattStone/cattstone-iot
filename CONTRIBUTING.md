@@ -1,5 +1,13 @@
 # Repo Conventions
 
+## Issues Tracking
+
+Issues need to be opened before working on any new feature or large change. An issue is opened before work begins, not afterward or while the pull request is being made.
+
+Contributors may not work on issues that are not assigned to them. Work on an issue assigned to someone else requires communicating with the assignee first.
+
+---
+
 ## Pull Requests
 
 ### PR Reviews
