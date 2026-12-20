@@ -26,22 +26,17 @@ Pull requests may not close issues that are not assigned to the author of the pu
 
 All branches besides ```main``` and dev branches must follow the following format:
 
-```  <layer>/<feature-type>/<dev-name>/<feature>/<sub-feature>  ```
+```  <layer>/<type>/<description> ```
 
-* **layer**: "documentation", "backend", "frontend", "middleware", "firmware"
+* **layer**: "docs", "backend", "frontend", "middleware", "firmware"
 
-* **feature-type**: "bug-fix", "feature", "hotfix", "optimization", "task"
+* **type**: "fix", "feature", "perf", "chore"
 
-* **dev-name**: only lowercase letters
-
-* **feature**: only lowercase letters and hyphens
-
-* **sub-feature**: only lowercase letters and hyphens
+* **description**: only lowercase letters and hyphens
 
 ### Dev Branches
 
-Changes made to a dev branch cannot be directly merged into 'main'. A feature branch must be created from a dev branch
-before opening a pull request from the feature branch. Dev branches can only be pushed to by the owner of the dev branch.
+Changes made to a dev branch cannot be directly merged into 'main'. If a contributor wants to merge changes that have been made to a dev branch, then a feature branch needs to be made from the dev branch before opening a pull request.
 
 ---
 
