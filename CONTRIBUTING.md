@@ -48,11 +48,11 @@ Each commit can only implement one change at a time. In other words, logical cha
 
 Commit messages must follow the following rules:
 
-* In _imperative present tense_, no past tense, continuous present tense, or future tense 
+* In imperative present tense, no past tense, continuous present tense, or future tense 
 (i.e. "Did ___", "Doing ___" "Will do ____" are examples of invalid commit messages). In other words, commit messages
 must be written like a command or directive.
 
-* First letter must be _capitalized_.
+* First letter must be capitalized.
 
 ---
 
