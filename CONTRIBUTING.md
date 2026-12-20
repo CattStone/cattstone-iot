@@ -36,7 +36,7 @@ All branches besides ```main``` and dev branches must follow the following forma
 
 ### Dev Branches
 
-Changes made to a dev branch cannot be directly merged into 'main'. If a contributor wants to merge changes that have been made to a dev branch, then a feature branch needs to be made from the dev branch before opening a pull request.
+Changes made to a dev branch cannot be directly merged into 'main'. If a contributor wants to merge changes that have been made to a dev branch, then a feature branch needs to be made from the dev branch before opening a pull request from the feature branch.
 
 ---
 
