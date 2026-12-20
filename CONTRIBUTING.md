@@ -1,5 +1,13 @@
 # Repo Conventions
 
+## Issues Tracking
+
+Issues need to be opened before working on any new feature or large change. Open the issue before you start work, not afterward or while making the pull request.
+
+Do not work on an issue that is not assigned to you. If you want to work on an issue assigned to someone else, communicate with the assignee first and get their agreement before starting.
+
+---
+
 ## Pull Requests
 
 ### PR Reviews
