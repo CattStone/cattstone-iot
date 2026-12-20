@@ -32,7 +32,7 @@ All branches besides ```main``` and dev branches must follow the following forma
 
 * **type**: "fix", "feature", "perf", "chore"
 
-* **description**: only lowercase letters and hyphens
+* **description**: only lowercase letters, numbers, and hyphens; hyphens must not be leading, trailing, or consecutive (issue ticket numbers are not descriptions)
 
 ### Dev Branches
 
