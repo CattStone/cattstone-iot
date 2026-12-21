@@ -104,4 +104,12 @@ describe('Control', () => {
     render(control(POWER, fakeCommit(), true));
     expect(screen.getByRole<HTMLButtonElement>('combobox').disabled).toBe(true);
   });
+
+  it('sends nothing for an empty box', async () => {
+    const commit = fakeCommit();
+    render(control({...BRIGHTNESS, min: 0}, commit));
+    type('');
+    await pressSet();
+    expect(commit).not.toHaveBeenCalled();
+  });
 });

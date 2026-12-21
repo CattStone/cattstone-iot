@@ -57,21 +57,17 @@ export function Control({
     );
   }
 
-  const inRange = (number: number) =>
-    Number.isFinite(number) &&
-    (metric.min === undefined || number >= metric.min) &&
-    (metric.max === undefined || number <= metric.max);
-
   return (
+    // The browser holds back a number that is missing or out of range.
     <form
       className="flex items-center gap-1"
       onSubmit={event => {
         event.preventDefault();
-        const number = Number(draft);
-        if (inRange(number)) void commit(part.id, metric.id, number);
+        void commit(part.id, metric.id, Number(draft));
       }}
     >
       <Input
+        required
         type="number"
         className="h-8 w-20"
         aria-label={label}
