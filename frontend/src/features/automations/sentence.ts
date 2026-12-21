@@ -1,6 +1,6 @@
 import type {Draft, GapName, Values} from './draft.ts';
 import {formatDuration} from './format.ts';
-import {control, reading} from './phrasebook.ts';
+import {control, reading, type Phrasebook} from './phrasebook.ts';
 
 type MenuKind =
   | 'verb'
@@ -24,6 +24,10 @@ export interface Token {
   text: string;
   style: 'keyword' | 'word' | 'punct' | 'choice' | 'part' | 'value' | 'hole';
   open?: Opener;
+  /** A reading part's name and noun, such as Tank and level, apart. */
+  reading?: {name: string; noun: string};
+  /** The punctuation after an empty gap, which shows inside the gap's box. */
+  trailing?: string;
 }
 
 interface Gap {
@@ -106,7 +110,11 @@ export const wording = (gap: GapName, values: Values) =>
   gap === 'target' && values.verb !== 'never' ? 'state' : 'verb';
 
 /** A filled gap's tokens, or undefined while the gap is empty. */
-function filled(gap: GapName, values: Values): Token[] | undefined {
+function filled(
+  gap: GapName,
+  values: Values,
+  phrasebook: Phrasebook,
+): Token[] | undefined {
   const token = (
     style: Token['style'],
     text: string,
@@ -119,10 +127,13 @@ function filled(gap: GapName, values: Values): Token[] | undefined {
     case 'condition':
     case 'onlyIf': {
       const condition = values[gap];
-      const part = condition && reading(condition.reading);
+      const part = condition && reading(phrasebook, condition.reading);
       if (!condition || !part) return undefined;
       return [
-        token('part', `${part.name} ${part.noun}`, 'condition'),
+        {
+          ...token('part', `${part.name} ${part.noun}`, 'condition'),
+          reading: {name: part.name, noun: part.noun},
+        },
         token('choice', `is ${condition.op}`, 'op'),
         condition.number === undefined
           ? token('hole', 'a value', 'number')
@@ -136,7 +147,7 @@ function filled(gap: GapName, values: Values): Token[] | undefined {
     case 'target':
     case 'command': {
       const chosen = values[gap];
-      const part = chosen && control(chosen.part);
+      const part = chosen && control(phrasebook, chosen.part);
       if (!chosen || !part) return undefined;
       const name = token('part', part.name, 'part');
       const words = part.values[chosen.value]?.[wording(gap, values)] ?? '';
@@ -170,10 +181,10 @@ function filled(gap: GapName, values: Values): Token[] | undefined {
   }
 }
 
-export function tokens(draft: Draft): Token[] {
+export function tokens(draft: Draft, phrasebook: Phrasebook): Token[] {
   return template(draft).flatMap(piece =>
     'gap' in piece
-      ? (filled(piece.gap, draft.values) ?? [
+      ? (filled(piece.gap, draft.values, phrasebook) ?? [
           {
             text: piece.prompt,
             style: 'hole',
@@ -184,8 +195,18 @@ export function tokens(draft: Draft): Token[] {
   );
 }
 
+/** Tokens to show: each empty gap takes the punctuation that follows it. */
+export const punctuateHoles = (list: Token[]): Token[] =>
+  list.flatMap((token, i) => {
+    if (token.style === 'punct' && list[i - 1]?.style === 'hole') return [];
+    const next = list[i + 1];
+    return token.style === 'hole' && next?.style === 'punct'
+      ? [{...token, trailing: next.text}]
+      : [token];
+  });
+
 /** What to open next: the first empty spot in reading order. */
-export const firstHole = (draft: Draft) =>
-  tokens(draft).find(token => token.style === 'hole')?.open;
+export const firstHole = (draft: Draft, phrasebook: Phrasebook) =>
+  tokens(draft, phrasebook).find(token => token.style === 'hole')?.open;
 
 export const openerKey = (open: Opener) => `${open.gap}:${open.menu}`;

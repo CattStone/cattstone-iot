@@ -5,7 +5,7 @@ import type {
   ConnectionStatus,
   HistoryPoint,
   Metric,
-  Node,
+  Bud,
   Part,
   PartsDataSource,
   PartsSnapshot,
@@ -76,12 +76,21 @@ interface WireCommand {
 type BuildNames = Map<string, string>;
 // </wire-types>
 
-/** The hub needs a duration for every "on" request. The dashboard's On/Off control has no duration field yet. */
+/**
+ * The hub needs a duration for every "on" request. The dashboard's On/Off
+ * control has no duration field yet.
+ */
 export const MANUAL_RUN_SECONDS = 10;
 const HISTORY_MS = 24 * 60 * 60 * 1000;
-const COMMAND_WAIT_MS = 6000;
+/**
+ * The hub returns at most 2,000 points a request and keeps a sensor point
+ * every 30 s, about 2,880 a day, so a day takes two requests.
+ */
+const HISTORY_LIMIT = 2000;
 const COMMAND_POLL_MS = 300;
 const COMMAND_TTL_MS = 10000;
+/** Time past expiry for the hub to settle a command, which it checks every 100 ms. */
+const COMMAND_SETTLE_MARGIN_MS = 2000;
 
 const FAILURE_TEXT: Record<string, string> = {
   bud_offline: 'The bud went offline before it confirmed.',
@@ -99,7 +108,8 @@ function humanize(id: string) {
 }
 
 function randomKey() {
-  // crypto.randomUUID() needs HTTPS, and a hub on a home network is usually plain HTTP.
+  // crypto.randomUUID() needs HTTPS, and a hub on a home network is usually
+  // plain HTTP.
   const bytes = new Uint8Array(16);
   crypto.getRandomValues(bytes);
   return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
@@ -164,14 +174,14 @@ function toPart(
     type: humanize(part.partTypeId),
     kind: part.kind,
     status: connection(part),
-    nodeId: part.budId,
+    budId: part.budId,
     socket: part.id,
     usedBy: part.buildIds.map(id => buildNames.get(id) ?? id),
     metrics,
   };
 }
 
-function toNode(bud: WireBud, parts: WirePart[]): Node {
+function toBud(bud: WireBud, parts: WirePart[]): Bud {
   const fallbackActions = parts.flatMap(p => {
     if (p.budId !== bud.id || p.kind !== 'actor' || !p.actorState) return [];
     const name = p.name.toLowerCase();
@@ -196,54 +206,107 @@ function toNode(bud: WireBud, parts: WirePart[]): Node {
 }
 
 /**
- * Connects the Parts page to a Mitty hub. Use an empty base URL when the hub serves the dashboard itself.
+ * Connects the Parts page to a Mitty hub. Use an empty base URL when the hub
+ * serves the dashboard itself.
  * This adapter is the only place that knows the hub's wire format.
  */
 export function createHubPartsSource(baseUrl = ''): PartsDataSource {
-  // The hub's clock decides whether a command has expired, so use its time rather than this device's.
+  // The hub's clock decides whether a command has expired, so use its time
+  // rather than this device's.
   let clockOffsetMs = 0;
+  // Each part's history as of `untilMs` in hub time, so a refresh asks only
+  // for what came after. The hub never changes a point once recorded.
+  const loaded = new Map<string, {points: WirePoint[]; untilMs: number}>();
 
   function request(path: string, init?: RequestInit) {
     return hubRequest(path, init, baseUrl);
   }
 
-  async function historyFor(
+  async function pointsBetween(
     part: WirePart,
-    fromIso: string,
+    fromMs: number,
+    toMs: number,
     signal?: AbortSignal,
   ) {
     const endpoint = part.kind === 'sensor' ? 'readings' : 'state-history';
-    const path = `/api/v1/parts/${encodeURIComponent(part.id)}/${endpoint}?from=${encodeURIComponent(fromIso)}&limit=2000`;
+    const query = new URLSearchParams({
+      from: new Date(fromMs).toISOString(),
+      to: new Date(toMs).toISOString(),
+      limit: String(HISTORY_LIMIT),
+    });
+    const id = encodeURIComponent(part.id);
+    const path = `/api/v1/parts/${id}/${endpoint}?${query}`;
+    const wire = (await request(path, {signal})) as WireHistory;
+    return wire.points;
+  }
+
+  async function fullDay(part: WirePart, toMs: number, signal?: AbortSignal) {
+    const fromMs = toMs - HISTORY_MS;
+    const midMs = fromMs + HISTORY_MS / 2;
+    // The hub includes both ends of a range, so the halves must not share one.
+    const halves = await Promise.all([
+      pointsBetween(part, fromMs, midMs, signal),
+      pointsBetween(part, midMs + 1, toMs, signal),
+    ]);
+    return halves.flat();
+  }
+
+  async function updatedPoints(
+    part: WirePart,
+    toMs: number,
+    signal?: AbortSignal,
+  ) {
+    const known = loaded.get(part.id);
+    if (!known) return fullDay(part, toMs, signal);
+    const added = await pointsBetween(part, known.untilMs + 1, toMs, signal);
+    // A full page means more points arrived than one request returns, so the
+    // page fell too far behind to fill the gap.
+    if (added.length >= HISTORY_LIMIT) return fullDay(part, toMs, signal);
+    return [...known.points, ...added];
+  }
+
+  async function historyFor(
+    part: WirePart,
+    toMs: number,
+    signal?: AbortSignal,
+  ) {
+    let points = loaded.get(part.id)?.points ?? [];
     try {
-      const wire = (await request(path, {signal})) as WireHistory;
-      return wire.points.map(point => ({
-        at: point.at,
-        value: point.value,
-        ...(part.kind === 'actor'
-          ? {source: point.source === 'person' ? 'person' : 'system'}
-          : {}),
-      })) as HistoryPoint[];
+      const startMs = toMs - HISTORY_MS;
+      points = (await updatedPoints(part, toMs, signal)).filter(
+        point => Date.parse(point.at) >= startMs,
+      );
+      loaded.set(part.id, {points, untilMs: toMs});
     } catch (error) {
       if (error instanceof HubAuthError || signal?.aborted) throw error;
-      return [] as HistoryPoint[]; // one part's history failing should not hide the rest of the page
+      // One part's history failing should not hide the rest of the page, and
+      // the next refresh fills the gap.
     }
+    return points.map(point => ({
+      at: point.at,
+      value: point.value,
+      ...(part.kind === 'actor'
+        ? {source: point.source === 'person' ? 'person' : 'system'}
+        : {}),
+    })) as HistoryPoint[];
   }
 
   async function getSnapshot(signal?: AbortSignal) {
     const space = (await request('/api/v1/space', {signal})) as WireSpace;
     const generatedMs = Date.parse(space.generatedAt);
     clockOffsetMs = generatedMs - Date.now();
-    const fromIso = new Date(generatedMs - HISTORY_MS).toISOString();
     const histories = await Promise.all(
-      space.parts.map(part => historyFor(part, fromIso, signal)),
+      space.parts.map(part => historyFor(part, generatedMs, signal)),
     );
+    const current = new Set(space.parts.map(part => part.id));
+    for (const id of loaded.keys()) if (!current.has(id)) loaded.delete(id);
     const buildNames: BuildNames = new Map(
       space.builds.map(build => [build.id, build.name] as [string, string]),
     );
     const snapshot: PartsSnapshot = {
       updatedAt: space.generatedAt,
       hub: {id: space.hub.hubId, name: space.hub.name, status: 'online'},
-      nodes: space.buds.map(bud => toNode(bud, space.parts)),
+      buds: space.buds.map(bud => toBud(bud, space.parts)),
       parts: space.parts.map((part, index) =>
         toPart(part, buildNames, histories[index]),
       ),
@@ -285,8 +348,9 @@ export function createHubPartsSource(baseUrl = ''): PartsDataSource {
       },
     )) as WireCommand;
 
-    // The hub accepts a request before the bud confirms it. Wait briefly so problems show up on the page.
-    const deadline = Date.now() + COMMAND_WAIT_MS;
+    // The hub accepts a request before the bud confirms it, and settles it by
+    // its expiry at the latest. Wait for that, so the page shows the outcome.
+    const deadline = Date.now() + COMMAND_TTL_MS + COMMAND_SETTLE_MARGIN_MS;
     let command = created;
     while (command.status === 'pending' && Date.now() < deadline) {
       await sleep(COMMAND_POLL_MS);

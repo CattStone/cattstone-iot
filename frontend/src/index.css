@@ -1,13 +1,52 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/inter";
+@import "@fontsource-variable/figtree";
+@import "@fontsource-variable/fraunces/soft.css";
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * The palette and type of the mockup at mitty-mockup.vercel.app. Figtree is
+ * the interface's voice. Fraunces sets what the household named or chose:
+ * automation, routine and part names, and the values in a rule.
+ */
 @theme inline {
-    --font-heading: var(--font-sans);
-    --font-sans: 'Inter Variable', sans-serif;
+    --font-sans: 'Figtree Variable', system-ui, sans-serif;
+    --font-serif: 'Fraunces Variable', Georgia, serif;
+    --font-heading: var(--font-serif);
+
+
+    --color-sea-100: var(--sea-100);
+    --color-sea-300: var(--sea-300);
+    --color-sea-400: var(--sea-400);
+    --color-sea-500: var(--sea-500);
+    --color-sea-600: var(--sea-600);
+    --color-sea-800: var(--sea-800);
+    --color-leaf-100: var(--leaf-100);
+    --color-leaf-200: var(--leaf-200);
+    --color-leaf-250: var(--leaf-250);
+    --color-leaf-400: var(--leaf-400);
+    --color-leaf-700: var(--leaf-700);
+    --color-lake-100: var(--lake-100);
+    --color-lake-200: var(--lake-200);
+    --color-lake-400: var(--lake-400);
+    --color-lake-500: var(--lake-500);
+    --color-lake-700: var(--lake-700);
+    --color-coral-50: var(--coral-50);
+    --color-coral-100: var(--coral-100);
+    --color-coral-200: var(--coral-200);
+    --color-coral-300: var(--coral-300);
+    --color-coral-400: var(--coral-400);
+    --color-coral-600: var(--coral-600);
+    --color-coral-800: var(--coral-800);
+    --color-ink-600: var(--ink-600);
+    --color-ink-700: var(--ink-700);
+    --color-paper-100: var(--paper-100);
+    --color-paper-200: var(--paper-200);
+    --color-rule-border: var(--rule-border);
+    --color-hover: var(--hover);
+
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -49,128 +88,134 @@
 }
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: #20677b;
-    --primary-foreground: oklch(0.982 0.018 155.826);
-    --secondary: oklch(0.967 0.001 286.375);
-    --secondary-foreground: oklch(0.21 0.006 285.885);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
+    --sea-50: #eafbf8;
+    --sea-100: #d2f3ef;
+    --sea-200: #afe4dd;
+    --sea-300: #89cdc6;
+    --sea-400: #5caeb2;
+    --sea-500: #338296;
+    --sea-600: #20677b;
+    --sea-800: #0d3643;
+    --leaf-100: #dcefe3;
+    --leaf-200: #c6e5d1;
+    --leaf-250: #b3dcbf;
+    --leaf-400: #6fb592;
+    --leaf-700: #1f5a35;
+    --lake-100: #e1e9f7;
+    --lake-200: #cddbf3;
+    --lake-400: #7d9bd6;
+    --lake-500: #5577c2;
+    --lake-700: #23407a;
+    --coral-50: #fff6ef;
+    --coral-100: #fde3d2;
+    --coral-200: #f9cfb4;
+    --coral-300: #ee9f75;
+    --coral-400: #e08a5c;
+    --coral-600: #b4521f;
+    --coral-800: #6e2f10;
+    --ink-0: #fffdfd;
+    --ink-300: #c8c2c7;
+    --ink-600: #5c5a60;
+    --ink-700: #403f44;
+    --ink-800: #29282d;
+    --paper: #fcfbf8;
+    --paper-100: #f5f7f6;
+    --paper-200: #e6ebe9;
+    --paper-300: #e0e7e5;
+    --rule-border: #7cc4bd;
+    --hover: #0000000f;
+
+    --background: var(--paper);
+    --foreground: var(--ink-800);
+    --card: var(--paper);
+    --card-foreground: var(--ink-800);
+    --popover: var(--paper);
+    --popover-foreground: var(--ink-800);
+    --primary: var(--sea-600);
+    --primary-foreground: var(--ink-0);
+    --secondary: var(--paper-200);
+    --secondary-foreground: var(--ink-800);
+    --muted: var(--paper-100);
+    --muted-foreground: var(--ink-600);
+    --accent: var(--paper-200);
+    --accent-foreground: var(--ink-800);
     --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
+    --border: var(--paper-300);
+    --input: var(--ink-300);
+    --ring: var(--sea-500);
     --chart-1: oklch(0.845 0.143 164.978);
     --chart-2: oklch(0.696 0.17 162.48);
     --chart-3: oklch(0.596 0.145 163.225);
     --chart-4: oklch(0.508 0.118 165.612);
     --chart-5: oklch(0.432 0.095 166.913);
     --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.627 0.194 149.214);
-    --sidebar-primary-foreground: oklch(0.982 0.018 155.826);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+    --sidebar: var(--sea-50);
+    --sidebar-foreground: var(--sea-800);
+    --sidebar-primary: var(--sea-600);
+    --sidebar-primary-foreground: var(--ink-0);
+    --sidebar-accent: var(--hover);
+    --sidebar-accent-foreground: var(--sea-800);
+    --sidebar-border: var(--sea-100);
+    --sidebar-ring: var(--sea-500);
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: #20677b;
-    --primary-foreground: oklch(0.982 0.018 155.826);
-    --secondary: oklch(0.274 0.006 286.033);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
+    --sea-50: #0b2a31;
+    --sea-100: #103540;
+    --sea-200: #164552;
+    --sea-300: #22606d;
+    --sea-400: #3a8a93;
+    --sea-500: #55aab0;
+    --sea-600: #7cc6c4;
+    --sea-800: #c8eee8;
+    --leaf-100: #182e20;
+    --leaf-200: #1f3b29;
+    --leaf-250: #254631;
+    --leaf-400: #4f9670;
+    --leaf-700: #a8dcbb;
+    --lake-100: #1a2337;
+    --lake-200: #223050;
+    --lake-400: #5a7bc0;
+    --lake-500: #7d9bd6;
+    --lake-700: #b8cbf0;
+    --coral-50: #1f1813;
+    --coral-100: #3a2216;
+    --coral-200: #4a2b1b;
+    --coral-300: #8a4a2a;
+    --coral-400: #c4703f;
+    --coral-600: #f0a274;
+    --coral-800: #fbd2b8;
+    --ink-0: #1b1a1e;
+    --ink-300: #49464d;
+    --ink-600: #aca8af;
+    --ink-700: #cfcad1;
+    --ink-800: #ece7eb;
+    --paper: #161919;
+    --paper-100: #1d2121;
+    --paper-200: #292e2e;
+    --paper-300: #313737;
+    --rule-border: #2f6b6d;
+    --hover: #ffffff12;
+
     --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.845 0.143 164.978);
-    --chart-2: oklch(0.696 0.17 162.48);
-    --chart-3: oklch(0.596 0.145 163.225);
-    --chart-4: oklch(0.508 0.118 165.612);
-    --chart-5: oklch(0.432 0.095 166.913);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.723 0.219 149.579);
-    --sidebar-primary-foreground: oklch(0.982 0.018 155.826);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
-    }
-  body {
-    @apply bg-background text-foreground;
-    }
+  }
   html {
     @apply font-sans;
-    }
+    accent-color: var(--sea-600);
+    scrollbar-color: var(--ink-300) transparent;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  ::selection {
+    background: var(--sea-200);
+  }
+  :where(.font-serif, .font-heading) {
+    font-variation-settings: 'SOFT' 100;
+  }
 }
-
-/* Part and node illustrations */
-
-:root {
-  --s1: 4px;
-  --s3: 12px;
-  --s4: 16px;
-  --s7: 48px;
-
-  --render-row: calc(var(--s7) + var(--s1));
-}
-
-/* Default render: 64 × 64px */
-.render {
-  flex: none;
-  display: block;
-  width: calc(var(--s7) + var(--s4));
-  height: calc(var(--s7) + var(--s4));
-}
-
-/* Network hub and node renders: 52 × 52px */
-.network-item .render {
-  width: var(--render-row);
-  height: var(--render-row);
-}
-
-/* Part renders inside history strips: 52 × 52px */
-.strip-name .render {
-  width: var(--render-row);
-  height: var(--render-row);
-}
-
-/* Render sizing utilities */
-.render-lg {
-  flex: none;
-  width: calc(var(--s7) + var(--s4));
-  height: calc(var(--s7) + var(--s4));
-}
-
-.render-md {
-  flex: none;
-  width: 40px;
-  height: 40px;
-}
-
-.network-item:hover { background: var(--hover); }
