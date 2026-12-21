@@ -202,17 +202,7 @@ The hub can also connect to a real bud over Bluetooth Low Energy. This needs a L
 
 ## Checking the dashboard code
 
-Run these from `frontend` before opening a pull request:
-
-```bash
-npm run typecheck
-npm run lint
-npm run format:check
-npm test
-npm run build:hub
-```
-
-The Dashboard checks workflow runs the same checks, plus the demo build, on every pull request that changes `frontend`.
+Before opening a pull request, run the checks in the dashboard guide's [Before a pull request](frontend/README.md#before-a-pull-request).
 
 ## Troubleshooting
 
