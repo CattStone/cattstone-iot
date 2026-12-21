@@ -65,7 +65,7 @@ Bluetooth range varies with walls and interference, so range and reconnection te
 
 | Code | Tools |
 | --- | --- |
-| Dashboard | ESLint for linting, the TypeScript compiler for type checking, Prettier for formatting, and Vitest for unit tests |
+| Dashboard | Biome for linting and formatting, the TypeScript compiler for type checking, and Vitest for unit tests |
 | Hub | CMake to build, and CTest to run a plain C++ test program |
 | Firmware | A plain C test program for the message codec. The rest is to be chosen. |
 
