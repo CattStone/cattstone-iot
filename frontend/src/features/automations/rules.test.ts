@@ -62,18 +62,18 @@ describe('unitOf', () => {
 
 describe('oneAtATime', () => {
   it('refuses a second write to the same key until the first settles', async () => {
-    let finish = () => {};
-    const writes = oneAtATime(() => {});
+    let finish: (saved: boolean) => void = vi.fn();
+    const writes = oneAtATime(vi.fn());
     const first = writes.run(
       'a',
-      () => new Promise<boolean>(resolve => (finish = () => resolve(true))),
+      () => new Promise<boolean>(resolve => (finish = resolve)),
     );
     expect(writes.busy('a')).toBe(true);
     const second = vi.fn(() => Promise.resolve(true));
     expect(await writes.run('a', second)).toBe(false);
     expect(second).not.toHaveBeenCalled();
     expect(await writes.run('b', () => Promise.resolve(true))).toBe(true);
-    finish();
+    finish(true);
     expect(await first).toBe(true);
     expect(writes.busy('a')).toBe(false);
     expect(await writes.run('a', second)).toBe(true);

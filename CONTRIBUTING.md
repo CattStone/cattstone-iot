@@ -60,7 +60,7 @@ must be written like a command or directive.
 
 Code follows Google's style guides. C and C++ follow the [C++ Style Guide](https://google.github.io/styleguide/cppguide.html), TypeScript follows the [TypeScript Style Guide](https://google.github.io/styleguide/tsguide.html), and shell scripts follow the [Shell Style Guide](https://google.github.io/styleguide/shellguide.html).
 
-Formatters handle layout. Format C and C++ with `clang-format -i <files>`, which reads `.clang-format` at the repository root. Format TypeScript with `npm run format` in `frontend`, which reads that folder's `.prettierrc`.
+Formatters handle layout. Format C and C++ with `clang-format -i <files>`, which reads `.clang-format` at the repository root. Format TypeScript with `npm run format` in `frontend`, which reads that folder's `biome.json`.
 
 Formatters do not rename anything, so names follow the guides by hand. In C++, for example, functions are `PascalCase`, class data members end in an underscore, and source files end in `.cc` and `.h`.
 

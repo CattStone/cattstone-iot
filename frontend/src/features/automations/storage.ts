@@ -66,9 +66,9 @@ export function load(stored: string | null): RuleDocument {
     if (doc?.version === 1) {
       // Reading every rule throws on a document the page could not show.
       for (const automation of doc.automations) {
-        automation.rules.forEach(rule =>
-          tokens(fromRule(rule), DEMO_PHRASEBOOK),
-        );
+        for (const rule of automation.rules) {
+          tokens(fromRule(rule), DEMO_PHRASEBOOK);
+        }
       }
       return doc;
     }

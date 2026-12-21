@@ -1,0 +1,60 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "files": {
+    "includes": ["**/*.ts", "**/*.tsx"]
+  },
+  "assist": {
+    "enabled": false
+  },
+  "formatter": {
+    "includes": ["**", "!src/components/ui"],
+    "indentStyle": "space",
+    "bracketSpacing": false
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "arrowParentheses": "asNeeded"
+    }
+  },
+  "tailwind": {
+    "stylesheet": "src/index.css"
+  },
+  "linter": {
+    "domains": {
+      "react": "recommended"
+    },
+    "rules": {
+      "preset": "recommended",
+      "a11y": {
+        "useSemanticElements": "off"
+      },
+      "nursery": {
+        "noFloatingPromises": "error",
+        "noMisusedPromises": "error",
+        "useExhaustiveSwitchCases": "error",
+        "useReactCompiler": "error",
+        "useTailwindSortedClasses": "error"
+      },
+      "performance": {
+        "noDelete": "error"
+      },
+      "style": {
+        "noCommonJs": "error",
+        "noNamespace": "error",
+        "noNonNullAssertion": "off",
+        "useAsConstAssertion": "error",
+        "useErrorCause": "error",
+        "useSpreadOverApply": "error"
+      },
+      "suspicious": {
+        "noArrayIndexKey": "off",
+        "noConstantBinaryExpressions": "error",
+        "noEmptyBlockStatements": "error",
+        "noUnassignedVariables": "error",
+        "noUnusedExpressions": "error",
+        "noVar": "error"
+      }
+    }
+  }
+}

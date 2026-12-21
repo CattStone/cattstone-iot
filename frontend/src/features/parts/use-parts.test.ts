@@ -77,7 +77,7 @@ describe('useParts', () => {
 
   it('ignores an answer from a source it no longer uses', async () => {
     const slow = fakeSource();
-    let answer: (snapshot: PartsSnapshot) => void = () => {};
+    let answer: (snapshot: PartsSnapshot) => void = vi.fn();
     slow.getSnapshot.mockReturnValue(
       new Promise(resolve => (answer = resolve)),
     );
@@ -95,7 +95,7 @@ describe('useParts', () => {
 
   it('marks a control pending until it is set, then refreshes', async () => {
     const source = fakeSource();
-    let confirm = () => {};
+    let confirm: () => void = vi.fn();
     source.setControl.mockReturnValue(
       new Promise(resolve => (confirm = resolve)),
     );

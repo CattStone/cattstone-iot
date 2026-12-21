@@ -8,7 +8,7 @@ const REFRESH_MS = 1_000;
 
 /** A load that never settles, so each call stays running. */
 const slowLoad = () =>
-  vi.fn<(signal: AbortSignal) => Promise<void>>(() => new Promise(() => {}));
+  vi.fn<(signal: AbortSignal) => Promise<void>>(() => new Promise(vi.fn()));
 
 describe('usePolling', () => {
   beforeEach(() => vi.useFakeTimers());

@@ -31,7 +31,7 @@ A new screen gets its own folder in `src/features/` and an entry in the `pages` 
 
 A file that exports a component is named in PascalCase after it, as in `StatusDot.tsx`. Every other file is kebab-case, as in `use-parts.ts`. Tests sit next to the file they test, as in `request.test.ts`.
 
-Code follows Google's TypeScript style, as [CONTRIBUTING.md](../CONTRIBUTING.md#code-style) explains. Prettier handles layout, so run `npm run format` rather than formatting by hand.
+Code follows Google's TypeScript style, as [CONTRIBUTING.md](../CONTRIBUTING.md#code-style) explains. Biome handles layout, so run `npm run format` rather than formatting by hand.
 
 ## Components
 
