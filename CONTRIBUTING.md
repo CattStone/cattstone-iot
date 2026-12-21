@@ -1,22 +1,42 @@
 # Repo Conventions
 
-## Feature Branches
+## Issues Tracking
+
+Issues need to be opened before working on any new feature or large change. An issue is opened before work begins, not afterward or while the pull request is being made.
+
+Contributors may not work on issues that are not assigned to them. Work on an issue assigned to someone else requires communicating with the assignee first.
+
+---
+
+## Pull Requests
+
+### PR Reviews
+
+Pull requests require at least one review from someone other than the author of the pull request.
+
+### Linked Issues
+
+Pull requests may not close issues that are not assigned to the author of the pull request. If an issue has additional assignees other than the author, then it is recommended to request reviews from co-assignees.
+
+---
+
+## Branches
+
+### Feature Branches
 
 All branches besides ```main``` and dev branches must follow the following format:
 
-```  <layer>/<feature-type>/<dev-name>/<feature>/<sub-feature>  ```
+```  <layer>/<type>/<description> ```
 
-* **layer**: "documentation", "backend", "frontend", "middleware", "firmware"
+* **layer**: "docs", "backend", "frontend", "middleware", "firmware"
 
-* **feature-type**: "bug-fix", "feature", "hotfix", "optimization", "task"
+* **type**: "fix", "feature", "perf", "chore"
 
-* **dev-name**: only lowercase letters
+* **description**: only lowercase letters, numbers, and hyphens; hyphens must not be leading, trailing, or consecutive (issue ticket numbers are not descriptions)
 
-* **feature**: only lowercase letters and hyphens
+### Dev Branches
 
-* **sub-feature**: only lowercase letters and hyphens
-
-Pull requests from feature branches must be reviewed by someone other than the author of the pull request.
+Changes made to a dev branch cannot be directly merged into 'main'. If a contributor wants to merge changes that have been made to a dev branch, then a feature branch needs to be made from the dev branch before opening a pull request from the feature branch.
 
 ---
 
@@ -28,24 +48,11 @@ Each commit can only implement one change at a time. In other words, logical cha
 
 Commit messages must follow the following rules:
 
-* In _imperative present tense_, no past tense, continuous present tense, or future tense 
+* In imperative present tense, no past tense, continuous present tense, or future tense 
 (i.e. "Did ___", "Doing ___" "Will do ____" are examples of invalid commit messages). In other words, commit messages
 must be written like a command or directive.
 
-* First letter must be _capitalized_.
-
----
-
-## Dev Branches
-
-Changes made to a dev branch cannot be directly merged into 'main'. A feature branch must be created from a dev branch 
-before opening a pull request from the feature branch.
-
----
-
-## Fork Contributions Prohibited
-
-No pull requests made from a fork of the repository will be approved.
+* First letter must be capitalized.
 
 ---
 
@@ -56,3 +63,9 @@ Code follows Google's style guides. C and C++ follow the [C++ Style Guide](https
 Formatters handle layout. Format C and C++ with `clang-format -i <files>`, which reads `.clang-format` at the repository root. Format TypeScript with `npm run format` in `frontend`, which reads that folder's `.prettierrc`.
 
 Formatters do not rename anything, so names follow the guides by hand. In C++, for example, functions are `PascalCase`, class data members end in an underscore, and source files end in `.cc` and `.h`.
+
+---
+
+## Fork Contributions Prohibited
+
+No pull requests made from a fork of the repository will be approved.

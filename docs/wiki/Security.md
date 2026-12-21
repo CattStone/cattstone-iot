@@ -16,7 +16,17 @@ The app asks a person to sign in before it shows a home (FR-7). On the home netw
 
 A bud can be paired only during a short window that a person opens, either with the hub's button or from the dashboard after signing in.
 
-The [hub prototype](Hub#the-prototype) stands in for accounts with one shared token, read from the `MITTY_TOKEN` environment variable and required on every API request. The dashboard asks for it once, on a sign-in screen. The prototype has no encrypted connection yet, so by default it listens only on the machine it runs on.
+The [hub prototype](Hub#the-prototype) stands in for accounts with one shared token, read from the `MITTY_TOKEN` environment variable and required on every API request. The dashboard asks for it once, on a sign-in screen. The prototype has no encrypted connection to the browser yet, so by default it listens only on the machine it runs on.
+
+## Bluetooth in the prototype
+
+The link between the hub prototype and the demo bud is encrypted and bonded, and every message carries an authentication tag. Three shortcuts make it unsafe for a real home.
+
+- Pairing shows no code to compare, so nobody confirms which devices are pairing.
+- There is no pairing window, and the bud accepts pairing from any hub.
+- The demo bud's key is written in its source code.
+
+The [transport notes](https://github.com/CattStone/cattstone-iot/blob/main/shared/ble_transport.md#prototype-shortcuts) cover these and the prototype's handling of message counters.
 
 ## Threat model
 

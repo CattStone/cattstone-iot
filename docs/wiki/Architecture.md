@@ -33,11 +33,11 @@ Because each bud decides its own outputs, losing the hub stops only the rules th
 
 | Boundary | Transport | Carries |
 | --- | --- | --- |
-| Dashboard and hub | HTTP and WebSocket with JSON | The household text in both directions. Live state from the hub. Commands and evaluation requests from the dashboard. |
+| Dashboard and hub | HTTP and WebSocket with JSON | Automations in the rule format, in both directions. Live state from the hub. Commands and evaluation requests from the dashboard. |
 | Hub and bud | Bluetooth Low Energy, encrypted and bonded | Readings and button presses from the bud. Commands and the bud's share of the rules from the hub. |
 | Bud and part | A keyed socket | Readings from sensors. Output values to pumps and valves. |
 
-- The **household text** is the one file that holds the rules and the hardware layout.
+- The **rule format** is the JSON form of automations, described on the [Hub](Hub#stored-rules) page.
 - **Live state** is every reading with its age, plus every control's value with the rule that decided it.
 - An **evaluation** runs the rules on current inputs without acting, so the dashboard can show what would happen.
 

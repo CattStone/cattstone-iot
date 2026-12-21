@@ -12,7 +12,7 @@
 
 | Level | Scope | Examples |
 | --- | --- | --- |
-| Unit | One module in isolation | Reading and printing the household text without changing it |
+| Unit | One module in isolation | Reading and writing stored automations without changing them |
 | | | Save-time checks on conflicting and self-triggering rules |
 | | | Unknown readings in conditions, and Safeguards holding through silence |
 | | | Encoding and decoding bud messages, and rejecting malformed ones |
@@ -65,34 +65,35 @@ Bluetooth range varies with walls and interference, so range and reconnection te
 
 | Code | Tools |
 | --- | --- |
-| Dashboard | ESLint for linting and the TypeScript compiler for type checking |
+| Dashboard | ESLint for linting, the TypeScript compiler for type checking, Prettier for formatting, and Vitest for unit tests |
 | Hub | CMake to build, and CTest to run a plain C++ test program |
-| Firmware | To be chosen |
+| Firmware | A plain C test program for the message codec. The rest is to be chosen. |
 
 ## Continuous integration
 
 ### Running today
 
-- Every pull request has its branch name checked against [CONTRIBUTING.md](https://github.com/ch0c0k1tty/cattstone-iot/blob/main/CONTRIBUTING.md).
+- Every pull request has its branch name checked against [CONTRIBUTING.md](https://github.com/CattStone/cattstone-iot/blob/main/CONTRIBUTING.md).
 - A push or pull request that changes `hub/` builds the hub and runs its tests.
+- A push or pull request that changes `frontend/` type-checks, lints and tests the dashboard, checks its formatting, and builds it in both modes.
 
 ### Planned
 
-- Every pull request to `main` runs the dashboard's unit tests and type check, then builds each firmware. It merges only when all of them pass.
+- Every pull request to `main` also builds each firmware, and merges only when every check passes.
 - System and security tests run nightly or before a release.
 
 ## Repositories
 
 | Repository | Holds | For |
 | --- | --- | --- |
-| [ch0c0k1tty/cattstone-iot](https://github.com/ch0c0k1tty/cattstone-iot) | All source code, plus this wiki and the bug tracker | The development team |
+| [CattStone/cattstone-iot](https://github.com/CattStone/cattstone-iot) | All source code, plus this wiki and the bug tracker | The development team |
 | Community (to be created) | User documentation and release notes, including resources for modders | Households and modders |
 
 The code is public, but the repository does not accept outside contributions.
 
 ## Bugs
 
-Bugs are tracked in the development repository's [issue tracker](https://github.com/ch0c0k1tty/cattstone-iot/issues), and users report them there directly. Each report gives steps to reproduce the bug and names the requirement it affects.
+Bugs are tracked in the development repository's [issue tracker](https://github.com/CattStone/cattstone-iot/issues), and users report them there directly. Each report gives steps to reproduce the bug and names the requirement it affects.
 
 ## Versioning and releases
 

@@ -22,8 +22,8 @@ The software is written in C++ and targets a lightweight Linux system.
 - Decide Settings and keep alerts.
 - Run the rules that act at a moment.
 - Send each bud the rules for its own outputs.
-- Check rules as they are saved, and keep running the last household that passed.
-- Store the household text and the history of readings.
+- Check rules as they are saved, and keep running the last rules that passed.
+- Store the rule document and the history of readings.
 - Serve the dashboard and its API.
 - Log faults and who changed what.
 
@@ -34,51 +34,65 @@ The software is written in C++ and targets a lightweight Linux system.
 | Dashboard API | Authenticates requests and pushes live updates |
 | Bud manager | Pairs buds and exchanges messages with them |
 | Automation engine | Evaluates rules and applies Safeguards to every command |
-| Storage | Saves the household text and the history of readings |
+| Storage | Saves the rule document and the history of readings |
 
 The radio transport is kept apart from the automation engine, so a change of wireless technology would stay inside the bud manager.
 
-## The household text
+## Stored rules
 
-A household is one text file on the hub. It holds the hardware layout and the rules. Live values are computed at each step and not stored.
+The hub stores the household's automations as one JSON document in the [rule format](https://github.com/CattStone/cattstone-iot/blob/main/shared/rule_format.md). The dashboard builds each automation, and the hub checks it before storing it. Live values are computed at each step and not stored.
 
-```lisp
-(automation water-fern
-  (when r1
-    (guard (every 30m)
-           (< fern-soil.moisture 30))
-    (keep plant-pump on for 10s))
-  (never r2 plant-pump on
-    (is tank.level low))
-  (alert r3 "Refill the plant tank"
-    (is tank.level low)))
-(display water-fern "Water fern")
+```json
+{
+  "id": "water-fern",
+  "name": "Water fern",
+  "rules": [
+    {
+      "id": "r2",
+      "kind": "never",
+      "part": "plant-pump",
+      "value": "on",
+      "while": {"reading": "tank", "below": 15}
+    }
+  ]
+}
 ```
 
-The keywords are placeholders, though the shape of each form is settled.
+The dashboard shows that rule as a sentence.
+
+> While *Tank* level is below 15%, never let *Plant pump* run.
+
+The format stores values and no wording. The words come from each part's phrasebook.
 
 ### Entities
 
 | Entity | Key | Also holds |
 | --- | --- | --- |
-| Bud | symbol | Its sockets |
-| Part | symbol | Its bud and socket, plus its type |
+| Bud | id | Its sockets |
+| Part | id, such as `plant-pump` | Its bud and socket, plus its type |
 | Member | part and name | Its kind. A reading has a unit and a staleness bound. A control has a usual value and a time limit for a person's command. |
-| Automation | symbol | Its rules |
-| Rule | automation and id, as in `water-fern/r2` | Its kind, and the condition or moment it acts on |
+| Automation | id, such as `water-fern` | Its name, and its rules in the order the dashboard shows them |
+| Rule | automation and id, as in `water-fern/r2` | Its kind, plus the condition or trigger it acts on |
 | Control | a member or a Setting | Its usual value and its list of rules, highest first |
-| Situation | symbol | A condition |
-| Setting | symbol | A range or named values, plus a usual value |
+| Situation | id | A condition |
+| Setting | id | A range or named values, plus a usual value |
 | Alert | id | Its text. The hub keeps its state. |
 
-Members come from the part's type, which ships with the hub. Everything else in the table lives in the household text.
+Members come from the part's type, which ships with the hub. Buds and parts are what the hub learns as buds pair. Automations and their rules live in the rule document.
+
+### Not in the format yet
+
+- Conditions that combine others. Each condition compares one reading with a number.
+- `When` triggers other than a repeating interval and a time of day, such as a button press or a condition.
+- Tests for an unknown reading.
+- Lists, Situations and Settings.
 
 ### Constraints
 
-- Symbols are unique across the household and never change. People see display names, which they can change freely.
+- An automation's id is unique within the household, and a rule's id is unique within its automation. Neither changes when the automation is renamed or the rule is edited. People see names, which they can change freely.
 - A socket holds one part.
 - A value must fit its member. A number stays within the member's range, and a named value is one the phrasebook lists.
-- Unchanged rules produce identical text, so saving them again changes nothing.
+- Saving an unchanged automation changes nothing.
 
 The editor keeps a small store of its own for drafts and routines. Deleting all of it leaves every rule running as before.
 
@@ -94,18 +108,18 @@ The editor keeps a small store of its own for drafts and routines. Deleting all 
 
 The dashboard talks to the hub over HTTP with JSON and receives live updates over a WebSocket. Every request that reads private data or changes anything requires a signed-in session. Anyone can build their own dashboard against the same API.
 
-The API and the bud message format are versioned so that an update does not break an existing setup. The [OpenAPI draft](https://github.com/ch0c0k1tty/cattstone-iot/blob/main/docs/api/mitty-hub-openapi.yaml) lists the proposed endpoints.
+The API and the bud message format are versioned so that an update does not break an existing setup. The [OpenAPI draft](https://github.com/CattStone/cattstone-iot/blob/main/docs/api/mitty-hub-openapi.yaml) lists the proposed endpoints.
 
 ## The prototype
 
-The prototype in [`hub/`](https://github.com/ch0c0k1tty/cattstone-iot/tree/main/hub) is a C++17 program with no third-party libraries. It runs one watering setup against a simulated bud and answers the API's read and command endpoints. It can also serve the dashboard's built files. Its [README](https://github.com/ch0c0k1tty/cattstone-iot/tree/main/hub#readme) covers building and running it.
+The prototype in [`hub/`](https://github.com/CattStone/cattstone-iot/tree/main/hub) is a C++17 program with no third-party libraries. It runs one watering setup against a simulated bud or a real one over Bluetooth, and serves the part of the API listed in its [API notes](https://github.com/CattStone/cattstone-iot/blob/main/hub/docs/api-notes.md). It stores and checks automations but does not run them yet. It can also serve the dashboard's built files. Its [README](https://github.com/CattStone/cattstone-iot/tree/main/hub#readme) covers building and running it.
 
 The simulated bud can be told to go offline, or to delay or drop an output request, which exercises the handling of desired and reported values.
 
-### Still to come
+### Not built yet
 
-- The Bluetooth transport and pairing.
+- Choosing a bud and a pairing window. The prototype connects to the bud address it is given.
+- Running stored automations. The watering rule that runs is fixed in code.
 - Live updates over a WebSocket.
-- Storage. A restart loses history.
+- Saving history. A restart loses it, and automations are kept only with `--data-dir`.
 - Accounts and encrypted connections. [Security](Security#signing-in) describes the stand-in.
-- Rules read from the household text. The household and its watering rule are fixed in code.
