@@ -24,7 +24,9 @@ export function Control({
   disabled: boolean;
   commit: SetControl;
 }) {
-  const [draft, setDraft] = useState(String(metric.value ?? metric.min ?? 0));
+  // What is typed in the number box until it is sent. While null, the box shows
+  // the part's own value.
+  const [draft, setDraft] = useState<string | null>(null);
   const label = `Set ${part.name}: ${metric.label}`;
 
   if (!metric.writable) {
@@ -57,13 +59,19 @@ export function Control({
     );
   }
 
+  const text = draft ?? String(metric.value ?? metric.min ?? 0);
+  const submit = async () => {
+    await commit(part.id, metric.id, Number(text));
+    setDraft(null);
+  };
+
   return (
     // The browser holds back a number that is missing or out of range.
     <form
       className="flex items-center gap-1"
       onSubmit={event => {
         event.preventDefault();
-        void commit(part.id, metric.id, Number(draft));
+        void submit();
       }}
     >
       <Input
@@ -73,7 +81,7 @@ export function Control({
         aria-label={label}
         min={metric.min}
         max={metric.max}
-        value={draft}
+        value={text}
         onChange={e => setDraft(e.target.value)}
         disabled={disabled}
       />

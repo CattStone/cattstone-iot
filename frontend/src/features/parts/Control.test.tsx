@@ -112,4 +112,25 @@ describe('Control', () => {
     await pressSet();
     expect(commit).not.toHaveBeenCalled();
   });
+
+  it("follows the part's value while nobody is editing it", () => {
+    const {rerender} = render(control(BRIGHTNESS, fakeCommit()));
+    rerender(control({...BRIGHTNESS, value: 20}, fakeCommit()));
+    expect(box().value).toBe('20');
+  });
+
+  it("keeps a typed number when the part's value changes", () => {
+    const {rerender} = render(control(BRIGHTNESS, fakeCommit()));
+    type('40');
+    rerender(control({...BRIGHTNESS, value: 20}, fakeCommit()));
+    expect(box().value).toBe('40');
+  });
+
+  it("follows the part's value again once a number is sent", async () => {
+    const {rerender} = render(control(BRIGHTNESS, fakeCommit()));
+    type('40');
+    await pressSet();
+    rerender(control({...BRIGHTNESS, value: 20}, fakeCommit()));
+    expect(box().value).toBe('20');
+  });
 });
