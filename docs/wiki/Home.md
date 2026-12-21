@@ -2,7 +2,7 @@
 
 Mitty is a local-first home automation system. People plug off-the-shelf sensors and outputs into small wireless devices called buds, then write rules as plain sentences in a browser dashboard.
 
-The [README](https://github.com/ch0c0k1tty/cattstone-iot#readme) introduces the project, and [CONTRIBUTING.md](https://github.com/ch0c0k1tty/cattstone-iot/blob/main/CONTRIBUTING.md) covers branch and commit conventions.
+The [README](https://github.com/CattStone/cattstone-iot#readme) introduces the project, and [CONTRIBUTING.md](https://github.com/CattStone/cattstone-iot/blob/main/CONTRIBUTING.md) covers branch and commit conventions.
 
 ## Status
 
@@ -10,9 +10,9 @@ The MVP is due by June 2027.
 
 | Piece | State |
 | --- | --- |
-| Dashboard | A [React app](https://github.com/ch0c0k1tty/cattstone-iot/tree/main/frontend) with the Parts screen built. The rule editor exists so far only in the [live mockup](https://mitty-mockup.vercel.app/). |
-| Hub | A [C++ prototype](https://github.com/ch0c0k1tty/cattstone-iot/tree/main/hub) that runs one watering setup against a simulated bud |
-| Bud firmware | Not started |
+| Dashboard | A [React app](https://github.com/CattStone/cattstone-iot/tree/main/frontend) with a Dashboard page and the Automations and Parts screens |
+| Hub | A [C++ prototype](https://github.com/CattStone/cattstone-iot/tree/main/hub) that runs one watering setup against a simulated bud or a real one, and stores automations without running them yet |
+| Bud firmware | A [demo bud](https://github.com/CattStone/cattstone-iot/tree/main/buds) that drives a soil sensor and a pump and talks to the hub over Bluetooth |
 
 ## Pages
 
@@ -32,6 +32,6 @@ Start with Architecture and How Rules Work. The other pages assume both.
 
 ## Elsewhere
 
-- [Hub API draft](https://github.com/ch0c0k1tty/cattstone-iot/blob/main/docs/api/mitty-hub-openapi.yaml)
-- [Project board](https://github.com/users/ch0c0k1tty/projects/1)
-- [Issue tracker](https://github.com/ch0c0k1tty/cattstone-iot/issues)
+- [Hub API draft](https://github.com/CattStone/cattstone-iot/blob/main/docs/api/mitty-hub-openapi.yaml)
+- [Project board](https://github.com/orgs/CattStone/projects/2)
+- [Issue tracker](https://github.com/CattStone/cattstone-iot/issues)

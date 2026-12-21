@@ -2,6 +2,8 @@
 
 On this page a complete rule appears as an indented quote, and words taken from a rule appear in `code font`. Italics inside a rule mark names the household chose.
 
+The rules here are the full design. The hub prototype stores and checks rules in a [smaller format](Hub#not-in-the-format-yet) and does not run them yet.
+
 ## Controls
 
 A **control** is anything whose value Mitty decides. It is either a part's output, such as a pump, or a **Setting**, which is a value a person sets, such as Vacation mode.
@@ -94,8 +96,10 @@ Most rules have no memory. They hold exactly while their condition does, so they
 A few constructs remember, among them `for at least`, `in the last`, `At 07:00`, and `Every 30 mins`. They update their memory only on known values.
 
 - `When` on a condition fires once per real change, as the condition starts to hold. A dip through unknown and back does not fire it, and a restart does not either.
+- A `When` rule saved while its condition already holds fires at once. One that closes a valve on a leak does so even if the leak came first.
 - `At 07:00` fires at most once per day, whatever happens to the clock.
 - An event Mitty learns about late, such as a button press reported after an outage, is placed at the moment it happened.
+- A one-time action, such as a chime, is skipped if its moment passed too long ago, and Mitty reports that it was.
 
 ## Alerts and notices
 
@@ -125,7 +129,7 @@ A set of rules is saved only if it gives every control exactly one value wheneve
 | A warning is shown | A rule that can never have an effect |
 | | Two commands that could arrive at the same moment by chance |
 
-The hub keeps running the last household that passed.
+The hub keeps running the last rules that passed.
 
 ## Guarantees
 
