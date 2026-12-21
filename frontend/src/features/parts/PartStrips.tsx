@@ -38,6 +38,7 @@ export function PartStrips({
           <PartIcon part={part} />
           <div className="min-w-0">
             <button
+              type="button"
               className={cn(
                 'inline-flex items-center gap-1',
                 'text-left font-medium hover:underline',

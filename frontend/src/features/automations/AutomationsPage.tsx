@@ -128,7 +128,7 @@ function AutomationRules({
 
   const deleteAutomation = () => {
     if (window.confirm(`Delete ${automation.name} and all its rules?`)) {
-      store.deleteAutomation(automation.id);
+      void store.deleteAutomation(automation.id);
     }
   };
 
@@ -177,7 +177,7 @@ function AutomationRules({
           onDiscard={() => store.discardDraft(automation.id, draft.id)}
           onDelete={() => {
             if (window.confirm('Delete this rule?')) {
-              store.deleteRule(automation.id, draft.id);
+              void store.deleteRule(automation.id, draft.id);
             }
           }}
         />
@@ -204,6 +204,7 @@ function AutomationRules({
               )}
             >
               <button
+                type="button"
                 className={cn(
                   'flex w-full cursor-pointer items-center gap-3 rounded-lg',
                   'px-3 text-left transition-colors hover:bg-hover',

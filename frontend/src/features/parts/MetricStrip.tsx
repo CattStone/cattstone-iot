@@ -1,3 +1,4 @@
+import type {ReactNode} from 'react';
 import {clamp, sortedHistory, toMs} from './readings.ts';
 import type {HistoryPoint, Metric} from './types.ts';
 
@@ -32,7 +33,7 @@ export function MetricStrip({
     (p): p is NumericPoint => typeof p.value === 'number',
   );
 
-  let content;
+  let content: ReactNode;
   if (metric.kind === 'moment' || metric.format === 'ticks') {
     content = <Ticks points={inWindow} x={x} />;
   } else if (metric.kind === 'control' || metric.format === 'band') {

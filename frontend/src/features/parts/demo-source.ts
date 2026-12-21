@@ -175,8 +175,7 @@ export function createDemoPartsSource(): PartsDataSource {
       const metric = data.parts
         .find(p => p.id === partId)
         ?.metrics.find(m => m.id === metricId);
-      if (!metric || !metric.writable)
-        throw new Error('Control is not available');
+      if (!metric?.writable) throw new Error('Control is not available');
       if (
         metric.options &&
         !metric.options.some(option => option.value === value)
