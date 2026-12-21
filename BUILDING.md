@@ -55,7 +55,7 @@ cmake --build hub/build --parallel
 ctest --test-dir hub/build --output-on-failure
 ```
 
-The tests should end with `100% tests passed`. For the full check list, run `./hub/build/hub-tests`, which should print `157 checks, 0 failures`.
+The tests should end with `100% tests passed`. For the full check list, run `./hub/build/hub-tests`, which should end with `0 failures`.
 
 ## 3. Build the dashboard
 
