@@ -73,7 +73,7 @@ Bluetooth range varies with walls and interference, so range and reconnection te
 
 ### Running today
 
-- Every pull request has its branch name checked against [CONTRIBUTING.md](https://github.com/ch0c0k1tty/cattstone-iot/blob/main/CONTRIBUTING.md).
+- Every pull request has its branch name checked against [CONTRIBUTING.md](https://github.com/CattStone/cattstone-iot/blob/main/CONTRIBUTING.md).
 - A push or pull request that changes `hub/` builds the hub and runs its tests.
 
 ### Planned
@@ -85,14 +85,14 @@ Bluetooth range varies with walls and interference, so range and reconnection te
 
 | Repository | Holds | For |
 | --- | --- | --- |
-| [ch0c0k1tty/cattstone-iot](https://github.com/ch0c0k1tty/cattstone-iot) | All source code, plus this wiki and the bug tracker | The development team |
+| [CattStone/cattstone-iot](https://github.com/CattStone/cattstone-iot) | All source code, plus this wiki and the bug tracker | The development team |
 | Community (to be created) | User documentation and release notes, including resources for modders | Households and modders |
 
 The code is public, but the repository does not accept outside contributions.
 
 ## Bugs
 
-Bugs are tracked in the development repository's [issue tracker](https://github.com/ch0c0k1tty/cattstone-iot/issues), and users report them there directly. Each report gives steps to reproduce the bug and names the requirement it affects.
+Bugs are tracked in the development repository's [issue tracker](https://github.com/CattStone/cattstone-iot/issues), and users report them there directly. Each report gives steps to reproduce the bug and names the requirement it affects.
 
 ## Versioning and releases
 

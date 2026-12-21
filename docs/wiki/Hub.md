@@ -94,11 +94,11 @@ The editor keeps a small store of its own for drafts and routines. Deleting all 
 
 The dashboard talks to the hub over HTTP with JSON and receives live updates over a WebSocket. Every request that reads private data or changes anything requires a signed-in session. Anyone can build their own dashboard against the same API.
 
-The API and the bud message format are versioned so that an update does not break an existing setup. The [OpenAPI draft](https://github.com/ch0c0k1tty/cattstone-iot/blob/main/docs/api/mitty-hub-openapi.yaml) lists the proposed endpoints.
+The API and the bud message format are versioned so that an update does not break an existing setup. The [OpenAPI draft](https://github.com/CattStone/cattstone-iot/blob/main/docs/api/mitty-hub-openapi.yaml) lists the proposed endpoints.
 
 ## The prototype
 
-The prototype in [`hub/`](https://github.com/ch0c0k1tty/cattstone-iot/tree/main/hub) is a C++17 program with no third-party libraries. It runs one watering setup against a simulated bud and answers the API's read and command endpoints. It can also serve the dashboard's built files. Its [README](https://github.com/ch0c0k1tty/cattstone-iot/tree/main/hub#readme) covers building and running it.
+The prototype in [`hub/`](https://github.com/CattStone/cattstone-iot/tree/main/hub) is a C++17 program with no third-party libraries. It runs one watering setup against a simulated bud or a real one over Bluetooth, and serves the part of the API listed in its [API notes](https://github.com/CattStone/cattstone-iot/blob/main/hub/docs/api-notes.md). It stores and checks automations but does not run them yet. It can also serve the dashboard's built files. Its [README](https://github.com/CattStone/cattstone-iot/tree/main/hub#readme) covers building and running it.
 
 The simulated bud can be told to go offline, or to delay or drop an output request, which exercises the handling of desired and reported values.
 

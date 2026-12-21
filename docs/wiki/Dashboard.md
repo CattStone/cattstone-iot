@@ -2,7 +2,7 @@
 
 The sentence on screen is the rule.
 
-The design on this page runs in full in the [live mockup](https://mitty-mockup.vercel.app/), against a simulated hub. The dashboard itself lives in [`frontend`](https://github.com/ch0c0k1tty/cattstone-iot/tree/main/frontend) and is built with React and TypeScript. So far it has the Parts screen, which shows demo data or, in hub mode, connects to the [hub prototype](Hub#the-prototype) once the person signs in.
+The design on this page runs in full in the [live mockup](https://mitty-mockup.vercel.app/), against a simulated hub. The dashboard itself lives in [`frontend`](https://github.com/CattStone/cattstone-iot/tree/main/frontend) and is built with React and TypeScript. So far it has the Automations and Parts screens. Both show demo data or, in hub mode, connect to the [hub prototype](Hub#the-prototype) once the person signs in. Asking which rule wins where two disagree is still planned.
 
 ## Screens
 
@@ -14,8 +14,8 @@ The design on this page runs in full in the [live mockup](https://mitty-mockup.v
 A **routine** groups parts and automations on screen, under a name such as "Balcony garden".
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ch0c0k1tty/cattstone-iot/main/docs/images/mockup-automations-dark.png">
-  <img alt="The Automations screen of the mockup, showing the rules of the Water fern automation" src="https://raw.githubusercontent.com/ch0c0k1tty/cattstone-iot/main/docs/images/mockup-automations.png">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CattStone/cattstone-iot/main/docs/images/mockup-automations-dark.png">
+  <img alt="The Automations screen of the mockup, showing the rules of the Water fern automation" src="https://raw.githubusercontent.com/CattStone/cattstone-iot/main/docs/images/mockup-automations.png">
 </picture>
 
 ## Building a rule
