@@ -34,7 +34,7 @@ node --version
 ## 1. Get the code
 
 ```bash
-git clone https://github.com/ch0c0k1tty/cattstone-iot.git
+git clone https://github.com/CattStone/cattstone-iot.git
 cd cattstone-iot
 ```
 
@@ -186,6 +186,7 @@ The hub can also connect to a real bud over Bluetooth Low Energy. This needs a L
 | `--ble-random-address` | The bud's Bluetooth address is random, not public. |
 | `--static-dir <path>` | Serve the built dashboard from this folder. Without it, the hub serves only the API. |
 | `--dev` | Enables `POST /dev/sim`. Only with `--sim`, and only on `127.0.0.1`. |
+| `--data-dir <path>` | Keeps automations in `<path>/automations.json`, so they survive a restart. Without it, they are kept only in memory. |
 | `--port <n>` | Port to listen on. Default `8080`. |
 | `--bind <ipv4>` | Address to listen on. Default `127.0.0.1`. Any other address exposes the hub on your network without encryption. |
 | `--watering-interval-seconds <n>` | How often the watering action checks the soil. Default `1800`. |
@@ -226,7 +227,7 @@ Before opening a pull request, run the checks in the dashboard guide's [Before a
 ## Current limits
 
 - Bluetooth connects to one bud by its address. Pairing is Just Works, and the demo bud's key is written in its source.
-- Nothing is saved to disk, so a restart clears history.
+- History is kept only in memory, so a restart clears it. Automations survive a restart only with `--data-dir`.
 - Sign-in uses one shared token over plain HTTP, so keep the hub on `127.0.0.1`.
-- The dashboard checks for updates every 5 seconds, because live updates aren't built yet.
-- The Dashboard and Automations tabs are still placeholders.
+- The dashboard polls the hub for updates, because live updates aren't built yet.
+- The hub stores and checks automations but doesn't run them yet. The watering rule that runs is built in.
