@@ -15,7 +15,6 @@
 | Draft | A rule being built in the editor, possibly with gaps. |
 | Evaluation | A run of the rules whose result is shown and then discarded. |
 | Gap | An empty slot in a draft. It offers only what fits there. |
-| Household text | The one text file on the hub that holds the household's hardware layout and rules. |
 | Hub | The home's central device. It stores the rules and serves the dashboard. |
 | `Keep` rule | A rule that asks for a value while a condition holds. A person's command overrides it. |
 | Limit | A restriction that comes with a part's hardware. Nobody can remove or bypass it. |
@@ -28,12 +27,12 @@
 | Phrasebook | The words the dashboard uses for a part type, such as the names of its members and the verbs for its values. |
 | Reading | A value a part reports, with how long ago it was heard. |
 | Routine | An on-screen grouping of parts and automations. |
+| Rule format | The JSON form in which the hub stores automations. |
 | Safeguard | A rule written with `never let` or `must`. No command can break it. |
 | Setting | A control with no hardware, kept by the hub, that holds a value a person sets. |
 | Silent | Not heard from for longer than its type allows. A silent part's readings are unknown. |
 | Situation | A named condition, such as *Soil is dry*, that rules can reuse. |
 | Step | One round of working out every control's value from the rules and the latest readings. |
-| Symbol | A thing's fixed internal name, used by rules. |
 | Template | The fixed words of each kind of rule or condition. |
 | Type | The kind of a part, such as "valve". It defines the part's members and phrasebook. |
 | Unknown | The value of a reading or condition that Mitty cannot vouch for. |

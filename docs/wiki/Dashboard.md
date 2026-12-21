@@ -37,8 +37,8 @@ The fixed words of each kind of rule come from a **template**. Words for a part 
 sequenceDiagram
     actor Person
     Person->>Dashboard: Save
-    Dashboard->>Hub: household text
-    Hub->>Hub: check and compile
+    Dashboard->>Hub: the automation
+    Hub->>Hub: check
     opt two rules disagree
         Hub-->>Dashboard: which rule wins?
         Dashboard-->>Person: question on the card

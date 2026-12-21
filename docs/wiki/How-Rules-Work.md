@@ -125,7 +125,7 @@ A set of rules is saved only if it gives every control exactly one value wheneve
 | A warning is shown | A rule that can never have an effect |
 | | Two commands that could arrive at the same moment by chance |
 
-The hub keeps running the last household that passed.
+The hub keeps running the last rules that passed.
 
 ## Guarantees
 

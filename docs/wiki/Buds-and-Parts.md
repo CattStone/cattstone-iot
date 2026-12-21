@@ -27,7 +27,7 @@ A part identifies itself when plugged in. Every part has a **type**, such as "so
 | Control | A value Mitty decides | A pump that is on or off |
 | Action | A one-time effect | A beep |
 
-A type also carries a **phrasebook**, the words the dashboard uses for it. Rules refer to a part by name, so any unit of a type can replace another (FR-1). A type may define optional members, and a part may offer extensions beyond its type (FR-10).
+A type also carries a **phrasebook**, the words the dashboard uses for it. Rules refer to a part by its id, so any unit of a type can replace another (FR-1). A type may define optional members, and a part may offer extensions beyond its type (FR-10).
 
 The Zephyr firmware will take its drivers from Zephyr's driver library. The demo bud has its own drivers for its pump and soil sensor.
 

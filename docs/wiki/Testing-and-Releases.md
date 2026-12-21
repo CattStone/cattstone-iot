@@ -12,7 +12,7 @@
 
 | Level | Scope | Examples |
 | --- | --- | --- |
-| Unit | One module in isolation | Reading and printing the household text without changing it |
+| Unit | One module in isolation | Reading and writing stored automations without changing them |
 | | | Save-time checks on conflicting and self-triggering rules |
 | | | Unknown readings in conditions, and Safeguards holding through silence |
 | | | Encoding and decoding bud messages, and rejecting malformed ones |
