@@ -96,8 +96,10 @@ Most rules have no memory. They hold exactly while their condition does, so they
 A few constructs remember, among them `for at least`, `in the last`, `At 07:00`, and `Every 30 mins`. They update their memory only on known values.
 
 - `When` on a condition fires once per real change, as the condition starts to hold. A dip through unknown and back does not fire it, and a restart does not either.
+- A `When` rule saved while its condition already holds fires at once. One that closes a valve on a leak does so even if the leak came first.
 - `At 07:00` fires at most once per day, whatever happens to the clock.
 - An event Mitty learns about late, such as a button press reported after an outage, is placed at the moment it happened.
+- A one-time action, such as a chime, is skipped if its moment passed too long ago, and Mitty reports that it was.
 
 ## Alerts and notices
 
