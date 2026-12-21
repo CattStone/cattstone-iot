@@ -2,7 +2,7 @@
 
 A bud reports readings to the hub and decides its own outputs. The design targets an ESP32-class microcontroller running Zephyr.
 
-The [demo bud](https://github.com/CattStone/cattstone-iot/tree/main/buds) is built as an Arduino sketch for a Seeed XIAO ESP32C5. It sends soil moisture readings to the hub over Bluetooth and runs a pump on the hub's commands. It turns the pump off when it loses the hub.
+The [demo bud](https://github.com/CattStone/cattstone-iot/tree/main/buds) is built as an Arduino sketch for a Seeed XIAO ESP32C5. It sends soil moisture readings to the hub over Bluetooth and runs a pump on the hub's commands. It turns the pump off when it loses the hub, and it limits each run to 30 seconds. The [wiring notes](https://github.com/CattStone/cattstone-iot/blob/main/buds/WIRING.md) cover its hardware.
 
 ## What a bud does
 
@@ -44,6 +44,8 @@ Sensors should connect through common interfaces such as analog input, I²C, 1-W
 
 ## Pairing
 
+The demo bud pairs [without a window or a code](Security#bluetooth-in-the-prototype) for now.
+
 1. A person starts pairing with the hub's button or from the dashboard, which opens a short window.
 2. The person powers on the bud, and it advertises a name that starts with "Mitty".
 3. The hub requests an encrypted pairing, and both devices show the same code.
@@ -62,6 +64,8 @@ If the window closes or the person declines, the bud stays unpaired.
 | Age | Every reading carries how long ago it was taken |
 | Delivery | The bud resends until the hub acknowledges, and each side acts on a message once |
 | Replay protection | A counter on each message rejects duplicates and outdated commands |
+
+The [message format](https://github.com/CattStone/cattstone-iot/blob/main/shared/message_format.md) defines each message byte by byte, and the [Bluetooth transport](https://github.com/CattStone/cattstone-iot/blob/main/shared/ble_transport.md) defines how the prototype carries them. The hub prototype ignores the age of a reading for now.
 
 ## Handling a command
 
