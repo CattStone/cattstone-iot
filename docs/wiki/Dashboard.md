@@ -2,14 +2,17 @@
 
 The sentence on screen is the rule.
 
-The design on this page runs in full in the [live mockup](https://mitty-mockup.vercel.app/), against a simulated hub. The dashboard itself lives in [`frontend`](https://github.com/CattStone/cattstone-iot/tree/main/frontend) and is built with React and TypeScript. So far it has the Automations and Parts screens. Both show demo data or, in hub mode, connect to the [hub prototype](Hub#the-prototype) once the person signs in. Asking which rule wins where two disagree is still planned.
+The [live mockup](https://mitty-mockup.vercel.app/) runs the full design of the Automations and Parts screens against a simulated hub. The dashboard itself lives in [`frontend`](https://github.com/CattStone/cattstone-iot/tree/main/frontend) and is built with React and TypeScript. It shows demo data or, in hub mode, connects to the [hub prototype](Hub#the-prototype) once the person signs in.
 
 ## Screens
 
 | Screen | Layout | Purpose |
 | --- | --- | --- |
+| **Dashboard** | A status banner for the hub above a list of its current faults | Seeing whether the hub is healthy |
 | **Automations** | A sidebar of routines and their automations, beside a page of rule cards | Writing and editing rules |
 | **Parts** | A status line for the hub and buds, then one panel of strips per routine on a shared clock | Watching every reading and control, live or in the past |
+
+The app opens on the Dashboard screen. Its status banner and fault list appear only in hub mode, and what else belongs there is undecided.
 
 A **routine** groups parts and automations on screen, under a name such as "Balcony garden".
 
@@ -17,6 +20,11 @@ A **routine** groups parts and automations on screen, under a name such as "Balc
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CattStone/cattstone-iot/main/docs/images/mockup-automations-dark.png">
   <img alt="The Automations screen of the mockup, showing the rules of the Water fern automation" src="https://raw.githubusercontent.com/CattStone/cattstone-iot/main/docs/images/mockup-automations.png">
 </picture>
+
+### Not built yet
+
+- Routines in the Automations sidebar, which lists every automation together for now.
+- Asking which rule wins where two disagree.
 
 ## Building a rule
 
@@ -84,5 +92,5 @@ Every message is built from templates and appears on the card or control it conc
 ## Open work
 
 - A phone layout. The current one targets desktop and tablet, and UR-2 requires a phone layout too.
-- A home screen that shows alerts and on-screen buttons at a glance.
+- A place that shows alerts and on-screen buttons at a glance.
 - Tools for modders, behind a setting that is off by default. Candidates are a text shell for individual parts and a view of raw stored readings. Their commands would stay bound by Safeguards.

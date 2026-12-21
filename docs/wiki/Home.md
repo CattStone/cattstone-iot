@@ -10,7 +10,7 @@ The MVP is due by June 2027.
 
 | Piece | State |
 | --- | --- |
-| Dashboard | A [React app](https://github.com/CattStone/cattstone-iot/tree/main/frontend) with the Automations and Parts screens built |
+| Dashboard | A [React app](https://github.com/CattStone/cattstone-iot/tree/main/frontend) with a Dashboard page and the Automations and Parts screens |
 | Hub | A [C++ prototype](https://github.com/CattStone/cattstone-iot/tree/main/hub) that runs one watering setup against a simulated bud or a real one, and stores automations without running them yet |
 | Bud firmware | A [demo bud](https://github.com/CattStone/cattstone-iot/tree/main/buds) that drives a soil sensor and a pump and talks to the hub over Bluetooth |
 
