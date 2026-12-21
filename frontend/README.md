@@ -89,6 +89,8 @@ flowchart LR
 
 Parts uses `PartsDataSource` from `parts/types.ts`, and automations use `RuleStorage` from `automations/storage.ts`. Each checks `HUB_MODE` once, where it picks the implementation, at the top of `PartsPage.tsx` and `use-automations.ts`. The rest of the feature sees only the interface.
 
+A section with nothing meaningful to show in demo mode renders only in hub mode, gated on `HUB_MODE` where the page places it, as the Dashboard page does with `{HUB_MODE && <HubOverview />}`. Such a section has no demo implementation, and you see it only in a hub build.
+
 ### Requests
 
 Send every request to the hub through `hubRequest` in `src/features/hub/request.ts`. It adds the sign-in token, parses the JSON answer, and turns each failure into one of two errors.
@@ -98,7 +100,7 @@ Send every request to the hub through `hubRequest` in `src/features/hub/request.
 
 The token lives in the tab's session storage, so it lasts until the tab closes. `SignIn` stores it, and `useHubSession` watches for it being rejected.
 
-Shape the hub's answer into the screen's own types in one place, as `hub-source.ts` does with its `Wire...` interfaces, so the rest of the feature never sees the wire format. The hub's endpoints are described in the [OpenAPI draft](../docs/api/mitty-hub-openapi.yaml).
+Shape the hub's answer into the screen's own types in one place, as `hub-source.ts` does with its `Wire...` interfaces, so the rest of the feature never sees the wire format. The hub's endpoints are described in the [OpenAPI draft](../docs/api/mitty-hub-openapi.yaml), which also lists endpoints the hub does not serve yet. [The hub's API notes](../hub/docs/api-notes.md) say which ones it serves and where they differ from the draft.
 
 For a write the person is waiting on, `problemFrom` in `automations/hub-rules.ts` shows one way to turn an error into a message on the page, including the rule the hub objected to.
 
@@ -108,7 +110,7 @@ Data that changes on the hub is fetched again on a timer with `usePolling` from 
 
 ## Example: showing the hub's faults
 
-The Dashboard page's issue list is the smallest complete example of fetching and showing data, in two parts.
+The Dashboard page's issue list is the smallest complete example of fetching and showing data, in two parts. It is part of the hub-only overview, so it appears only in a hub build.
 
 [`use-faults.ts`](src/features/dashboard/use-faults.ts) is the hook. It asks the hub for its faults every ten seconds and keeps the last answer.
 
