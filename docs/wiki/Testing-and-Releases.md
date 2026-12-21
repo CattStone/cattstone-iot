@@ -65,9 +65,9 @@ Bluetooth range varies with walls and interference, so range and reconnection te
 
 | Code | Tools |
 | --- | --- |
-| Dashboard | ESLint for linting and the TypeScript compiler for type checking |
+| Dashboard | ESLint for linting, the TypeScript compiler for type checking, Prettier for formatting, and Vitest for unit tests |
 | Hub | CMake to build, and CTest to run a plain C++ test program |
-| Firmware | To be chosen |
+| Firmware | A plain C test program for the message codec. The rest is to be chosen. |
 
 ## Continuous integration
 
@@ -75,10 +75,11 @@ Bluetooth range varies with walls and interference, so range and reconnection te
 
 - Every pull request has its branch name checked against [CONTRIBUTING.md](https://github.com/CattStone/cattstone-iot/blob/main/CONTRIBUTING.md).
 - A push or pull request that changes `hub/` builds the hub and runs its tests.
+- A push or pull request that changes `frontend/` type-checks, lints and tests the dashboard, checks its formatting, and builds it in both modes.
 
 ### Planned
 
-- Every pull request to `main` runs the dashboard's unit tests and type check, then builds each firmware. It merges only when all of them pass.
+- Every pull request to `main` also builds each firmware, and merges only when every check passes.
 - System and security tests run nightly or before a release.
 
 ## Repositories

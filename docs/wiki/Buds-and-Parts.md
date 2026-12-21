@@ -1,6 +1,8 @@
 # Buds and Parts
 
-A bud reports readings to the hub and decides its own outputs. The firmware has not been started. The target is an ESP32-class microcontroller running Zephyr.
+A bud reports readings to the hub and decides its own outputs. The design targets an ESP32-class microcontroller running Zephyr.
+
+The [demo bud](https://github.com/CattStone/cattstone-iot/tree/main/buds) is built as an Arduino sketch for a Seeed XIAO ESP32C5. It sends soil moisture readings to the hub over Bluetooth and runs a pump on the hub's commands. It turns the pump off when it loses the hub.
 
 ## What a bud does
 
@@ -27,7 +29,7 @@ A part identifies itself when plugged in. Every part has a **type**, such as "so
 
 A type also carries a **phrasebook**, the words the dashboard uses for it. Rules refer to a part by name, so any unit of a type can replace another (FR-1). A type may define optional members, and a part may offer extensions beyond its type (FR-10).
 
-Drivers come from Zephyr's driver library.
+The Zephyr firmware will take its drivers from Zephyr's driver library. The demo bud has its own drivers for its pump and soil sensor.
 
 ### Supported parts
 

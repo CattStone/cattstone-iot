@@ -24,7 +24,7 @@
 | Modder | A user who makes their own hardware work with Mitty. |
 | Moment | Something that happens at an instant, such as a button press. |
 | Notice | An alert the hub raises itself, for example about a silent part. It clears when the cause ends. |
-| Part | Hardware plugged into a bud's socket, such as a sensor or a pump. Also called a component. |
+| Part | Hardware plugged into a bud's socket, such as a sensor or a pump. |
 | Phrasebook | The words the dashboard uses for a part type, such as the names of its members and the verbs for its values. |
 | Reading | A value a part reports, with how long ago it was heard. |
 | Routine | An on-screen grouping of parts and automations. |

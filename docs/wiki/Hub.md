@@ -102,10 +102,10 @@ The prototype in [`hub/`](https://github.com/CattStone/cattstone-iot/tree/main/h
 
 The simulated bud can be told to go offline, or to delay or drop an output request, which exercises the handling of desired and reported values.
 
-### Still to come
+### Not built yet
 
-- The Bluetooth transport and pairing.
+- Choosing a bud and a pairing window. The prototype connects to the bud address it is given.
+- Running stored automations. The watering rule that runs is fixed in code.
 - Live updates over a WebSocket.
-- Storage. A restart loses history.
+- Saving history. A restart loses it, and automations are kept only with `--data-dir`.
 - Accounts and encrypted connections. [Security](Security#signing-in) describes the stand-in.
-- Rules read from the household text. The household and its watering rule are fixed in code.

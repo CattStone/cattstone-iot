@@ -33,5 +33,5 @@ Start with Architecture and How Rules Work. The other pages assume both.
 ## Elsewhere
 
 - [Hub API draft](https://github.com/CattStone/cattstone-iot/blob/main/docs/api/mitty-hub-openapi.yaml)
-- [Project board](https://github.com/users/ch0c0k1tty/projects/1)
+- [Project board](https://github.com/orgs/CattStone/projects/2)
 - [Issue tracker](https://github.com/CattStone/cattstone-iot/issues)
