@@ -144,6 +144,8 @@ Tests use [Vitest](https://vitest.dev) and sit next to the file they test, named
 
 Put logic worth testing in plain functions, as in `readings.ts` or `sentence.ts`, and test those. For code that calls the hub, `src/test/hub-stubs.ts` stands in for the browser's storage and for `fetch`, so a test can set the hub's answer and check the requests made. `hub-source.test.ts` shows both.
 
+Test a hook with `renderHook` from [React Testing Library](https://testing-library.com/react). Start the file with `// @vitest-environment jsdom`, which gives it a browser's `window` and storage, and call `cleanup` after each test. `use-parts.test.ts` drives a polling hook with fake timers, and `use-automations.test.ts` runs one in hub mode against a fake hub.
+
 ## Before a pull request
 
 Run these checks in this folder.
