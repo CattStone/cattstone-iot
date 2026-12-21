@@ -6,6 +6,8 @@ on:
 
 jobs:
   validate-branch:
+    # Dependabot names its own branches and cannot follow the convention.
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
       - name: Validate branch name
