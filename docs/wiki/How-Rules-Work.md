@@ -2,6 +2,8 @@
 
 On this page a complete rule appears as an indented quote, and words taken from a rule appear in `code font`. Italics inside a rule mark names the household chose.
 
+The rules here are the full design. The hub prototype stores and checks rules in a [smaller format](Hub#not-in-the-format-yet) and does not run them yet.
+
 ## Controls
 
 A **control** is anything whose value Mitty decides. It is either a part's output, such as a pump, or a **Setting**, which is a value a person sets, such as Vacation mode.

@@ -78,7 +78,14 @@ The format stores values and no wording. The words come from each part's phraseb
 | Setting | id | A range or named values, plus a usual value |
 | Alert | id | Its text. The hub keeps its state. |
 
-Members come from the part's type, which ships with the hub. Buds and parts are what the hub learns as buds pair. Automations and their rules live in the rule document. The rule format does not cover lists, Situations or Settings yet.
+Members come from the part's type, which ships with the hub. Buds and parts are what the hub learns as buds pair. Automations and their rules live in the rule document.
+
+### Not in the format yet
+
+- Conditions that combine others. Each condition compares one reading with a number.
+- `When` triggers other than a repeating interval and a time of day, such as a button press or a condition.
+- Tests for an unknown reading.
+- Lists, Situations and Settings.
 
 ### Constraints
 
