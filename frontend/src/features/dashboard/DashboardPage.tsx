@@ -10,10 +10,13 @@ import {
   CardTitle,
 } from '@/components/ui/card.tsx';
 import {HUB_MODE} from '@/features/hub/token.ts';
+import {
+  type HealthStatus,
+  useHubHealth,
+} from '@/features/hub/use-hub-health.ts';
 import {cn} from '@/lib/utils.ts';
 
 import {useFaults} from './use-faults.ts';
-import {type HealthStatus, useHubHealth} from './use-hub-health.ts';
 
 const HEALTH: Record<
   HealthStatus,
