@@ -1,8 +1,7 @@
 import {useEffect, useState} from 'react';
-import {Cpu, Workflow, Wifi, LayoutDashboard} from 'lucide-react';
+import {Cpu, Workflow, LayoutDashboard} from 'lucide-react';
 
 import {Button} from '@/components/ui/button.tsx';
-import {Badge} from '@/components/ui/badge.tsx';
 import {Separator} from '@/components/ui/separator.tsx';
 
 import {AutomationsPage} from '@/features/automations/AutomationsPage.tsx';
@@ -13,6 +12,7 @@ import {useHubSession} from '@/features/hub/use-hub-session.ts';
 import {HUB_MODE} from '@/features/hub/token.ts';
 import {cn} from '@/lib/utils.ts';
 
+import {ConnectionBadge} from './ConnectionBadge.tsx';
 import {ThemeToggle} from './ThemeToggle.tsx';
 
 type Page = 'dashboard' | 'automations' | 'parts';
@@ -81,12 +81,7 @@ export function App() {
           </nav>
 
           <div className="ml-auto flex items-center gap-3">
-            <Badge variant="outline" className="gap-2">
-              <Wifi className="size-3" />
-              <span className="hidden sm:inline">
-                {HUB_MODE ? 'Connected to hub' : 'Demo Mode'}
-              </span>
-            </Badge>
+            {!signingIn && <ConnectionBadge />}
 
             {HUB_MODE && signedIn && (
               <Button variant="ghost" size="sm" onClick={signOut}>
