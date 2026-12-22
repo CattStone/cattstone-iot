@@ -332,6 +332,16 @@ void TestTooManyConnections() {
   CHECK(Parse(extra.ReadAll()).IsError(503, "busy"));
 }
 
+void TestHandlerHeaderNamesIgnoreCase() {
+  HttpResponse reply;
+  reply.headers["cache-control"] = "max-age=60";
+  reply.headers["content-length"] = "99";
+  TestServer server(reply);
+  const Response response = Exchange(server.port(), "GET / HTTP/1.1\r\n\r\n");
+  CHECK(response.Header("cache-control") == "max-age=60");
+  CHECK(response.Header("content-length") == "0");
+}
+
 }  // namespace
 
 int main() {
@@ -342,6 +352,7 @@ int main() {
   Run("a request reaches the handler", TestRequestReachesHandler);
   Run("a response carries the standard headers", TestResponse);
   Run("a handler can set Cache-Control", TestHandlerSetsCacheControl);
+  Run("response header names ignore case", TestHandlerHeaderNamesIgnoreCase);
   Run("HEAD gets no body", TestHead);
   Run("malformed requests are refused", TestMalformedRequests);
   Run("the head is limited to 16 KiB", TestHeadLimit);

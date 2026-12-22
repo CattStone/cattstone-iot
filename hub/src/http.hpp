@@ -2,6 +2,8 @@
 // Minimal blocking HTTP/1.1 server (one thread per connection, "Connection:
 // close"). Enough for a local dashboard API. It does not do TLS: put the hub
 // behind TLS before LAN use.
+#include <strings.h>
+
 #include <atomic>
 #include <functional>
 #include <map>
@@ -19,12 +21,19 @@ struct HttpRequest {
   }
 };
 
+struct HeaderNameLess {
+  bool operator()(const std::string& a, const std::string& b) const {
+    return ::strcasecmp(a.c_str(), b.c_str()) < 0;
+  }
+};
+
 struct HttpResponse {
   int status = 200;
   std::string body;
   std::string contentType = "application/json";
-  std::map<std::string, std::string>
-      headers;  // a Cache-Control entry here replaces the default "no-store"
+  // A Cache-Control entry here replaces the default "no-store". The server sets
+  // the other standard headers itself.
+  std::map<std::string, std::string, HeaderNameLess> headers;
 };
 
 using HttpHandler = std::function<HttpResponse(const HttpRequest&)>;

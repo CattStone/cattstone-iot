@@ -109,14 +109,16 @@ static bool sendAll(int fd, const std::string& data) {
 
 static void writeResponse(int fd, const HttpResponse& r,
                           bool headOnly = false) {
+  auto headers = r.headers;
+  headers.emplace("Cache-Control", "no-store");
+  headers["Content-Type"] = r.contentType;
+  headers["Content-Length"] = std::to_string(r.body.size());
+  headers["Connection"] = "close";
+  headers["X-Content-Type-Options"] = "nosniff";
+
   std::string out = "HTTP/1.1 " + std::to_string(r.status) + " " +
                     reasonPhrase(r.status) + "\r\n";
-  out += "Content-Type: " + r.contentType + "\r\n";
-  out += "Content-Length: " + std::to_string(r.body.size()) + "\r\n";
-  out += "Connection: close\r\n";
-  if (!r.headers.count("Cache-Control")) out += "Cache-Control: no-store\r\n";
-  out += "X-Content-Type-Options: nosniff\r\n";
-  for (const auto& h : r.headers) out += h.first + ": " + h.second + "\r\n";
+  for (const auto& h : headers) out += h.first + ": " + h.second + "\r\n";
   out += "\r\n";
   if (!headOnly) out += r.body;
   sendAll(fd, out);
