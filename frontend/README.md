@@ -15,7 +15,7 @@ npm run dev
 
 ## Where code goes
 
-Each screen is a folder in `src/features/`, and the page component lives there with every component, hook and helper that only that screen uses. `src/features/hub/` holds the connection to the hub, which several screens share.
+Each screen is a folder in `src/features/`, and the page component lives there with every component, hook and helper that only that screen uses. `src/features/hub/` holds the connection to the hub and `src/features/routines/` holds the routines, since several screens share them.
 
 | Folder | What goes in it |
 | --- | --- |
@@ -73,7 +73,7 @@ Use `style` only for values computed at runtime, such as the history cursor's po
 
 The dashboard runs in one of two modes, chosen when it is built.
 
-- **Demo mode** (`npm run dev`, `npm run build`) shows built-in data and keeps automations in the browser's local storage.
+- **Demo mode** (`npm run dev`, `npm run build`) shows built-in data and keeps automations and routines in the browser's local storage.
 - **Hub mode** (`npm run build:hub`) signs in to the hub that serves the dashboard and uses its API.
 
 `HUB_MODE` in `src/features/hub/token.ts` says which one is running. A screen that has data in both modes reads it through one interface, with one implementation per mode, and picks the implementation once.
@@ -88,6 +88,8 @@ flowchart LR
 ```
 
 Parts uses `PartsDataSource` from `parts/types.ts`, and automations use `RuleStorage` from `automations/storage.ts`. Each checks `HUB_MODE` once, where it picks the implementation, at the top of `PartsPage.tsx` and `use-automations.ts`. The rest of the feature sees only the interface.
+
+The automations screen also reads `RoutineStorage` from `routines/routines.ts`, picked in the same place. In hub mode it is read-only, since the hub has no endpoint for changing its builds. `RoutineStorage` then has no `place`, and the page leaves out the menu that moves an automation.
 
 ### Requests
 

@@ -14,7 +14,7 @@ The [live mockup](https://mitty-mockup.vercel.app/) runs the full design of the 
 
 The app opens on the Dashboard screen. Its status banner and fault list appear only in hub mode, and what else belongs there is undecided.
 
-A **routine** groups parts and automations on screen, under a name such as "Balcony garden".
+A **routine** groups parts and automations on screen, under a name such as "Balcony garden". A new automation joins the routine it is added under, and the page header has a menu that moves it to another. In hub mode the routines come from the hub, which has a single one for now.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CattStone/cattstone-iot/main/docs/images/mockup-automations-dark.png">
@@ -23,7 +23,8 @@ A **routine** groups parts and automations on screen, under a name such as "Balc
 
 ### Not built yet
 
-- Routines in the Automations sidebar, which lists every automation together for now.
+- Creating and editing routines.
+- Moving an automation to another routine in hub mode.
 - Asking which rule wins where two disagree.
 
 ## Building a rule
