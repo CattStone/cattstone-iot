@@ -14,7 +14,8 @@ namespace mitty {
 
 struct HttpRequest {
   std::string method, path, query, body;
-  std::map<std::string, std::string> headers;  // lower-case names
+  // Names are lower-case. A repeated header's values are joined with ", ".
+  std::map<std::string, std::string> headers;
   std::string header(const std::string& lowerName) const {
     auto it = headers.find(lowerName);
     return it == headers.end() ? std::string() : it->second;

@@ -380,6 +380,27 @@ void TestBodyLimitLeavesOutExtraBytes() {
   CHECK(server.last_request().body == body);
 }
 
+void TestRepeatedHeaders() {
+  TestServer server;
+  CHECK(Exchange(server.port(),
+                 "GET / HTTP/1.1\r\nX-List: a\r\nx-list: b\r\n\r\n")
+            .status == 200);
+  CHECK(server.last_request().header("x-list") == "a, b");
+  // Joined values are not a valid length, even when they agree.
+  const std::string start = "POST / HTTP/1.1\r\nContent-Length: 5\r\n";
+  for (const char* length : {"0", "5"}) {
+    CHECK(Exchange(server.port(),
+                   start + "Content-Length: " + length + "\r\n\r\n")
+              .IsError(400, "bad_request"));
+  }
+  // An empty value does not hide an earlier one.
+  CHECK(Exchange(server.port(),
+                 "POST / HTTP/1.1\r\nTransfer-Encoding: chunked\r\n"
+                 "Transfer-Encoding:\r\n\r\n")
+            .IsError(400, "bad_request"));
+  CHECK(server.handled() == 1);
+}
+
 }  // namespace
 
 int main() {
@@ -393,6 +414,7 @@ int main() {
   Run("response header names ignore case", TestHandlerHeaderNamesIgnoreCase);
   Run("HEAD gets no body", TestHead);
   Run("malformed requests are refused", TestMalformedRequests);
+  Run("repeated headers are joined", TestRepeatedHeaders);
   Run("the head is limited to 16 KiB", TestHeadLimit);
   Run("the body is limited to 8 KiB", TestBodyLimit);
   Run("the head limit leaves out the body", TestHeadLimitLeavesOutBody);

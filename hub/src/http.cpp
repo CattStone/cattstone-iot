@@ -267,7 +267,9 @@ void HttpServer::serve(int fd) {
       std::string name = line.substr(0, colon);
       std::transform(name.begin(), name.end(), name.begin(),
                      [](unsigned char c) { return std::tolower(c); });
-      req.headers[name] = trim(line.substr(colon + 1));
+      std::string value = trim(line.substr(colon + 1));
+      auto [it, added] = req.headers.emplace(name, value);
+      if (!added) it->second += ", " + value;
     }
     if (e == std::string::npos) break;
     pos = e + 2;
