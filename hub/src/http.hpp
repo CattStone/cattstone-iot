@@ -55,6 +55,7 @@ class HttpServer {
   static constexpr int kMaxConnections = 32;
 };
 
+// Decodes percent escapes and leaves a plus sign alone.
 std::string urlDecode(const std::string& s);
 std::map<std::string, std::string> parseQuery(const std::string& query);
 

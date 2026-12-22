@@ -189,6 +189,7 @@ std::string PostWithLength(const std::string& length,
 
 void TestUrlDecode() {
   CHECK(mitty::urlDecode("a%20b%2Fc%2f") == "a b/c/");
+  CHECK(mitty::urlDecode("a+b%2B") == "a+b+");
   CHECK(mitty::urlDecode("%zz") == "%zz");
   CHECK(mitty::urlDecode("a%4") == "a%4");
   CHECK(mitty::urlDecode("a%") == "a%");
@@ -215,14 +216,14 @@ void TestInvalidBindAddress() {
 
 void TestRequestReachesHandler() {
   TestServer server;
-  const Response response =
-      Exchange(server.port(),
-               "PUT /a%20b?x=1+2&y=%20 HTTP/1.1\r\nX-Mixed-Case: Some Value\r\n"
-               "Content-Length: 5\r\n\r\nhello and more");
+  const Response response = Exchange(
+      server.port(),
+      "PUT /a%20b+c?x=1+2&y=%20 HTTP/1.1\r\nX-Mixed-Case: Some Value\r\n"
+      "Content-Length: 5\r\n\r\nhello and more");
   CHECK(response.status == 200);
   const HttpRequest request = server.last_request();
   CHECK(request.method == "PUT");
-  CHECK(request.path == "/a b");
+  CHECK(request.path == "/a b+c");
   CHECK(request.query == "x=1+2&y=%20");
   CHECK(request.header("x-mixed-case") == "Some Value");
   CHECK(request.body == "hello");

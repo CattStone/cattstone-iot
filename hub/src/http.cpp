@@ -22,13 +22,17 @@ std::string urlDecode(const std::string& s) {
         std::isxdigit(static_cast<unsigned char>(s[i + 2]))) {
       out += static_cast<char>(std::stoi(s.substr(i + 1, 2), nullptr, 16));
       i += 2;
-    } else if (s[i] == '+') {
-      out += ' ';
     } else {
       out += s[i];
     }
   }
   return out;
+}
+
+// Decodes a query name or value, where a plus sign stands for a space.
+static std::string formDecode(std::string s) {
+  std::replace(s.begin(), s.end(), '+', ' ');
+  return urlDecode(s);
 }
 
 std::map<std::string, std::string> parseQuery(const std::string& query) {
@@ -40,9 +44,9 @@ std::map<std::string, std::string> parseQuery(const std::string& query) {
         pos, amp == std::string::npos ? std::string::npos : amp - pos);
     size_t eq = pair.find('=');
     if (eq == std::string::npos)
-      out[urlDecode(pair)] = "";
+      out[formDecode(pair)] = "";
     else
-      out[urlDecode(pair.substr(0, eq))] = urlDecode(pair.substr(eq + 1));
+      out[formDecode(pair.substr(0, eq))] = formDecode(pair.substr(eq + 1));
     if (amp == std::string::npos) break;
     pos = amp + 1;
   }
