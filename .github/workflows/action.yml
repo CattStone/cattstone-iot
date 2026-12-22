@@ -1,22 +1,37 @@
-name: "GitHub Notion Issues Automation"
+name: Sync issues and pull requests to Notion
+
+on:
+  issues:
+    types: [opened, closed, reopened]
+  # Runs main's copy of the script with access to the secrets. Never check out
+  # the pull request's own code here, since it could then read them.
+  pull_request_target:
+    types: [opened, closed, reopened]
+  workflow_dispatch:
+    inputs:
+      numbers:
+        description: Issues and pull requests to sync, such as 128 129
+        required: true
 
 permissions:
-    issues: read
+  contents: read
+  issues: read
+  pull-requests: read
 
-# Run code on issue or issue comment
-on: 
-  [issues] # what causes the action to run, do you want it on push, issue, etc.
+# One run at a time for each issue or pull request, so two runs cannot both add
+# a row for it.
+concurrency:
+  group: notion-${{ github.event.issue.number || github.event.pull_request.number || github.run_id }}
 
 jobs:
-  build:
+  sync:
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
-      - name: Notion GitHub Issues Automation
-        uses: Sajantoor/Notion-GitHub-Issues-Automation@1.0.1
-        with:
-            # Your current repository.
-            repo: ${{ github.repository }} 
-            # Your Notion API Key
-            NOTION_API_KEY: ${{ secrets.NOTION_API_KEY }}
-            # Your Notion database ID
-            NOTION_DATABASE: ${{ secrets.NOTION_DATABASE }}
+      - uses: actions/checkout@v7
+      - name: Sync to Notion
+        run: node .github/scripts/sync-to-notion.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          NOTION_API_KEY: ${{ secrets.NOTION_API_KEY }}
+          NOTION_DATABASE: ${{ secrets.NOTION_DATABASE }}
