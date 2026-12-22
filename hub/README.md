@@ -89,10 +89,7 @@ curl -H "Authorization: Bearer $MITTY_TOKEN" "http://127.0.0.1:8080/api/v1/activ
 
 ## Endpoints implemented
 
-`GET /health`, `GET /api/v1/system`, `/space`, `/buds`, `/faults`, `/parts`, `/parts/{id}`,
-`/parts/{id}/readings` (sensor history), `/parts/{id}/state-history` (actor history, not in the OpenAPI file yet),
-`POST /parts/{id}/commands`, `GET /commands/{id}`, `/activity`,
-`GET /automations`, `PUT /automations/{id}`, `DELETE /automations/{id}` (the rule format in `shared/rule_format.md`).
+[docs/api-notes.md](docs/api-notes.md) lists the endpoints the hub serves and where they differ from the OpenAPI draft. Automations use the rule format in `shared/rule_format.md`.
 
 ## Layout
 
