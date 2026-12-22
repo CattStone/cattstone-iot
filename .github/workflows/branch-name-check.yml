@@ -13,8 +13,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Validate branch name
+        env:
+          BRANCH_NAME: ${{ github.head_ref }}
         run: |
-          BRANCH_NAME="${{ github.head_ref }}"
           # Pattern: <layer>/<type>/<description>
           REGEX="^(docs|backend|frontend|middleware|firmware)/(fix|feature|perf|chore)/[a-z0-9]+(-[a-z0-9]+)*$"
           
