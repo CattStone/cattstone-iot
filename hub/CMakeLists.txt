@@ -54,6 +54,10 @@ add_executable(att-client-test tests/att_client_test.cc)
 target_link_libraries(att-client-test PRIVATE hubcore)
 add_test(NAME att-client-test COMMAND att-client-test)
 
+add_executable(http-test tests/http_test.cc)
+target_link_libraries(http-test PRIVATE hubcore)
+add_test(NAME http-test COMMAND http-test)
+
 # --- React dashboard (optional) -------------------------------------------
 set(MITTY_DASHBOARD_DIR "${CMAKE_SOURCE_DIR}/../frontend"
         CACHE PATH "Folder with the dashboard's package.json")

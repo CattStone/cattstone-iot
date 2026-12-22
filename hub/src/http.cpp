@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cerrno>
+#include <cstdlib>
 #include <cstring>
 
 namespace mitty {
@@ -21,13 +22,17 @@ std::string urlDecode(const std::string& s) {
         std::isxdigit(static_cast<unsigned char>(s[i + 2]))) {
       out += static_cast<char>(std::stoi(s.substr(i + 1, 2), nullptr, 16));
       i += 2;
-    } else if (s[i] == '+') {
-      out += ' ';
     } else {
       out += s[i];
     }
   }
   return out;
+}
+
+// Decodes a query name or value, where a plus sign stands for a space.
+static std::string formDecode(std::string s) {
+  std::replace(s.begin(), s.end(), '+', ' ');
+  return urlDecode(s);
 }
 
 std::map<std::string, std::string> parseQuery(const std::string& query) {
@@ -39,13 +44,20 @@ std::map<std::string, std::string> parseQuery(const std::string& query) {
         pos, amp == std::string::npos ? std::string::npos : amp - pos);
     size_t eq = pair.find('=');
     if (eq == std::string::npos)
-      out[urlDecode(pair)] = "";
+      out[formDecode(pair)] = "";
     else
-      out[urlDecode(pair.substr(0, eq))] = urlDecode(pair.substr(eq + 1));
+      out[formDecode(pair.substr(0, eq))] = formDecode(pair.substr(eq + 1));
     if (amp == std::string::npos) break;
     pos = amp + 1;
   }
   return out;
+}
+
+std::string trim(const std::string& s) {
+  const char* space = " \t";
+  size_t start = s.find_first_not_of(space);
+  if (start == std::string::npos) return "";
+  return s.substr(start, s.find_last_not_of(space) - start + 1);
 }
 
 static const char* reasonPhrase(int status) {
@@ -104,14 +116,16 @@ static bool sendAll(int fd, const std::string& data) {
 
 static void writeResponse(int fd, const HttpResponse& r,
                           bool headOnly = false) {
+  auto headers = r.headers;
+  headers.emplace("Cache-Control", "no-store");
+  headers["Content-Type"] = r.contentType;
+  headers["Content-Length"] = std::to_string(r.body.size());
+  headers["Connection"] = "close";
+  headers["X-Content-Type-Options"] = "nosniff";
+
   std::string out = "HTTP/1.1 " + std::to_string(r.status) + " " +
                     reasonPhrase(r.status) + "\r\n";
-  out += "Content-Type: " + r.contentType + "\r\n";
-  out += "Content-Length: " + std::to_string(r.body.size()) + "\r\n";
-  out += "Connection: close\r\n";
-  if (!r.headers.count("Cache-Control")) out += "Cache-Control: no-store\r\n";
-  out += "X-Content-Type-Options: nosniff\r\n";
-  for (const auto& h : r.headers) out += h.first + ": " + h.second + "\r\n";
+  for (const auto& h : headers) out += h.first + ": " + h.second + "\r\n";
   out += "\r\n";
   if (!headOnly) out += r.body;
   sendAll(fd, out);
@@ -216,12 +230,14 @@ void HttpServer::serve(int fd) {
       return;
     }
     buf.append(chunk, static_cast<size_t>(n));
-    if (buf.size() > kMaxHeaderBytes) {
+    headerEnd = buf.find("\r\n\r\n");
+    size_t headBytes =
+        headerEnd == std::string::npos ? buf.size() : headerEnd + 4;
+    if (headBytes > kMaxHeaderBytes) {
       writeResponse(fd, errorResponse(431, "headers_too_large",
                                       "Request headers are too large."));
       return;
     }
-    headerEnd = buf.find("\r\n\r\n");
   }
 
   HttpRequest req;
@@ -251,8 +267,9 @@ void HttpServer::serve(int fd) {
       std::string name = line.substr(0, colon);
       std::transform(name.begin(), name.end(), name.begin(),
                      [](unsigned char c) { return std::tolower(c); });
-      size_t vs = line.find_first_not_of(" \t", colon + 1);
-      req.headers[name] = vs == std::string::npos ? "" : line.substr(vs);
+      std::string value = trim(line.substr(colon + 1));
+      auto [it, added] = req.headers.emplace(name, value);
+      if (!added) it->second += ", " + value;
     }
     if (e == std::string::npos) break;
     pos = e + 2;
@@ -264,15 +281,16 @@ void HttpServer::serve(int fd) {
     return;
   }
   size_t contentLength = 0;
-  std::string cl = req.header("content-length");
-  if (!cl.empty()) {
-    char* end = nullptr;
-    unsigned long long v = std::strtoull(cl.c_str(), &end, 10);
-    if (end == cl.c_str() || *end != '\0') {
+  auto lengthHeader = req.headers.find("content-length");
+  if (lengthHeader != req.headers.end()) {
+    const std::string& cl = lengthHeader->second;
+    if (cl.empty() || cl.find_first_not_of("0123456789") != std::string::npos) {
       writeResponse(
           fd, errorResponse(400, "bad_request", "Invalid Content-Length."));
       return;
     }
+    // An overflowing length becomes the largest value, so it is over the limit.
+    unsigned long long v = std::strtoull(cl.c_str(), nullptr, 10);
     if (v > kMaxBodyBytes) {
       writeResponse(fd, errorResponse(413, "body_too_large",
                                       "Request body is too large."));
@@ -290,11 +308,6 @@ void HttpServer::serve(int fd) {
       return;
     }
     req.body.append(chunk, static_cast<size_t>(n));
-    if (req.body.size() > kMaxBodyBytes) {
-      writeResponse(fd, errorResponse(413, "body_too_large",
-                                      "Request body is too large."));
-      return;
-    }
   }
   req.body.resize(contentLength);
 
