@@ -19,6 +19,7 @@ import {cn} from '@/lib/utils.ts';
 
 import {setGap, type Draft} from './draft.ts';
 import {GapMenu} from './GapMenu.tsx';
+import type {RoutineScope} from './grouping.ts';
 import type {Phrasebook} from './phrasebook.ts';
 import {openerKey, punctuateHoles, tokens, type Token} from './sentence.ts';
 
@@ -43,6 +44,8 @@ const STYLES: Record<Token['style'], string> = {
     'border-input px-2.5 text-[12.5px] leading-5 text-muted-foreground',
   ),
 };
+
+const NO_ROUTINES: RoutineScope = {routine: null, routines: []};
 
 /** How each kind of token looks while it can be clicked. */
 const EDITABLE: Record<Token['style'], string> = {
@@ -122,6 +125,7 @@ function Chip({
 export function Sentence({
   draft,
   phrasebook,
+  scope = NO_ROUTINES,
   tone = 'plain',
   open,
   onOpen,
@@ -129,6 +133,8 @@ export function Sentence({
 }: {
   draft: Draft;
   phrasebook: Phrasebook;
+  /** The routines that order the parts in its menus. */
+  scope?: RoutineScope;
   tone?: Tone;
   open?: string | null;
   onOpen?: (key: string | null) => void;
@@ -181,6 +187,7 @@ export function Sentence({
                   draft={draft}
                   open={opener}
                   phrasebook={phrasebook}
+                  scope={scope}
                   onChange={edit.onChange}
                 />
               </PopoverContent>
@@ -202,6 +209,7 @@ export function Sentence({
 export function RuleCard({
   draft,
   phrasebook,
+  scope,
   unsaved,
   busy = false,
   problem,
@@ -213,6 +221,7 @@ export function RuleCard({
 }: {
   draft: Draft;
   phrasebook: Phrasebook;
+  scope: RoutineScope;
   unsaved: boolean;
   /**
    * Whether a write to this rule's automation is pending, which holds off
@@ -243,6 +252,7 @@ export function RuleCard({
         <Sentence
           draft={draft}
           phrasebook={phrasebook}
+          scope={scope}
           tone={tone}
           open={open}
           onOpen={onOpen}

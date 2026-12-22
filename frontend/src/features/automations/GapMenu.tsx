@@ -10,6 +10,8 @@ import {
 } from './draft.ts';
 import {DurationEntry} from './DurationEntry.tsx';
 import {Entry} from './Entry.tsx';
+import type {RoutineScope} from './grouping.ts';
+import {PartChoices} from './PartChoices.tsx';
 import {
   changePart,
   control,
@@ -25,11 +27,12 @@ const OPS = ['below', 'above'] as const;
 const EVERY_PRESETS = ['5m', '15m', '30m', '1h', '6h'];
 const FOR_PRESETS = ['10s', '30s', '1m', '5m'];
 
-/** What every menu gets: the rule, the gap it fills, and the parts. */
+/** What every menu gets: the rule, the gap it fills, the parts and routines. */
 interface MenuProps {
   draft: Draft;
   gap: GapName;
   phrasebook: Phrasebook;
+  scope: RoutineScope;
   onChange: (draft: Draft) => void;
 }
 
@@ -63,18 +66,21 @@ function VerbMenu({draft, onChange}: MenuProps) {
   );
 }
 
-function ConditionMenu({draft, gap, phrasebook, onChange}: MenuProps) {
+function ConditionMenu({draft, gap, phrasebook, scope, onChange}: MenuProps) {
   const name = conditionGap(gap);
   const condition = draft.values[name];
   return (
-    <Choices
-      list={phrasebook.readings.flatMap(part =>
+    <PartChoices
+      parts={phrasebook.readings}
+      currentId={condition?.reading}
+      scope={scope}
+      choicesOf={part =>
         OPS.map(op => ({
           label: `${part.name} ${part.noun} is ${op} …`,
           current: condition?.reading === part.id && condition.op === op,
           pick: () => onChange(setGap(draft, name, {reading: part.id, op})),
-        })),
-      )}
+        }))
+      }
     />
   );
 }
@@ -122,20 +128,25 @@ function NumberMenu({draft, gap, phrasebook, onChange}: MenuProps) {
   );
 }
 
-function PartMenu({draft, gap, phrasebook, onChange}: MenuProps) {
+function PartMenu({draft, gap, phrasebook, scope, onChange}: MenuProps) {
   const name = controlGap(gap);
   const chosen = draft.values[name];
   const verb = limitingVerb(draft, gap);
   return (
-    <Choices
-      list={phrasebook.controls.map(part => ({
-        label: part.name,
-        current: chosen?.part === part.id,
-        pick: () => {
-          const next = changePart(phrasebook, chosen, part.id, verb);
-          onChange(setControl(draft, name, next, phrasebook));
+    <PartChoices
+      parts={phrasebook.controls}
+      currentId={chosen?.part}
+      scope={scope}
+      choicesOf={part => [
+        {
+          label: part.name,
+          current: chosen?.part === part.id,
+          pick: () => {
+            const next = changePart(phrasebook, chosen, part.id, verb);
+            onChange(setControl(draft, name, next, phrasebook));
+          },
         },
-      }))}
+      ]}
     />
   );
 }
@@ -162,12 +173,15 @@ function ValueMenu({draft, gap, phrasebook, onChange}: MenuProps) {
   );
 }
 
-function CommandMenu({draft, phrasebook, onChange}: MenuProps) {
+function CommandMenu({draft, phrasebook, scope, onChange}: MenuProps) {
   const set = (command: CommandDraft) =>
     onChange(setGap(draft, 'command', command));
   return (
-    <Choices
-      list={phrasebook.controls.flatMap(part =>
+    <PartChoices
+      parts={phrasebook.controls}
+      currentId={draft.values.command?.part}
+      scope={scope}
+      choicesOf={part =>
         Object.entries(part.values).flatMap(([value, words]) => {
           const label = `${words.verb} ${part.name}`;
           const command = {part: part.id, value};
@@ -178,8 +192,8 @@ function CommandMenu({draft, phrasebook, onChange}: MenuProps) {
           };
           if (value === part.usual) return [untimed];
           return holdable(part, value) ? [untimed, timed] : [timed];
-        }),
-      )}
+        })
+      }
     />
   );
 }

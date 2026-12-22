@@ -172,6 +172,7 @@ function AutomationRules({
           key={draft.id}
           draft={draft}
           phrasebook={phrasebook}
+          scope={{routine, routines: store.routines}}
           unsaved={draftOf(draft.id) !== undefined}
           busy={busy}
           problem={problemFor(draft.id)}
