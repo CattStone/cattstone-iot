@@ -230,12 +230,14 @@ void HttpServer::serve(int fd) {
       return;
     }
     buf.append(chunk, static_cast<size_t>(n));
-    if (buf.size() > kMaxHeaderBytes) {
+    headerEnd = buf.find("\r\n\r\n");
+    size_t headBytes =
+        headerEnd == std::string::npos ? buf.size() : headerEnd + 4;
+    if (headBytes > kMaxHeaderBytes) {
       writeResponse(fd, errorResponse(431, "headers_too_large",
                                       "Request headers are too large."));
       return;
     }
-    headerEnd = buf.find("\r\n\r\n");
   }
 
   HttpRequest req;
@@ -303,11 +305,6 @@ void HttpServer::serve(int fd) {
       return;
     }
     req.body.append(chunk, static_cast<size_t>(n));
-    if (req.body.size() > kMaxBodyBytes) {
-      writeResponse(fd, errorResponse(413, "body_too_large",
-                                      "Request body is too large."));
-      return;
-    }
   }
   req.body.resize(contentLength);
 

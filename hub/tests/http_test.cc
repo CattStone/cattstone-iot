@@ -12,6 +12,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <chrono>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -345,6 +346,38 @@ void TestHandlerHeaderNamesIgnoreCase() {
   CHECK(response.Header("content-length") == "0");
 }
 
+// Sends the second part once the server has had time to read the first.
+Response ExchangeInTwo(int port, const std::string& first,
+                       const std::string& second) {
+  Client client(port);
+  client.Send(first);
+  std::this_thread::sleep_for(std::chrono::milliseconds(200));
+  client.Send(second);
+  return Parse(client.ReadAll());
+}
+
+void TestHeadLimitLeavesOutBody() {
+  TestServer server;
+  const std::string body(1000, 'b');
+  const std::string head =
+      HeadOfSize(kMaxHeadBytes, "Content-Length: 1000\r\n");
+  // The end of the head and the body arrive in one read.
+  const size_t split = head.size() - 1;
+  CHECK(ExchangeInTwo(server.port(), head.substr(0, split),
+                      head.substr(split) + body)
+            .status == 200);
+  CHECK(server.last_request().body == body);
+}
+
+void TestBodyLimitLeavesOutExtraBytes() {
+  TestServer server;
+  const std::string body(8100, 'b');
+  CHECK(ExchangeInTwo(server.port(), PostWithLength("8100", body.substr(100)),
+                      body.substr(0, 100) + std::string(1000, 'x'))
+            .status == 200);
+  CHECK(server.last_request().body == body);
+}
+
 }  // namespace
 
 int main() {
@@ -360,6 +393,9 @@ int main() {
   Run("malformed requests are refused", TestMalformedRequests);
   Run("the head is limited to 16 KiB", TestHeadLimit);
   Run("the body is limited to 8 KiB", TestBodyLimit);
+  Run("the head limit leaves out the body", TestHeadLimitLeavesOutBody);
+  Run("the body limit leaves out extra bytes",
+      TestBodyLimitLeavesOutExtraBytes);
   Run("unfinished requests time out", TestUnfinishedRequests);
   Run("a handler that throws gives 500", TestHandlerThrows);
   Run("a busy server refuses connections", TestTooManyConnections);
