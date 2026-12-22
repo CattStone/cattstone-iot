@@ -423,6 +423,8 @@ bool Hub::setBudOnline(const std::string& budId, bool online) {
         continue;
       }
       if (p->reported) recordActorLocked(*p, "", "system");
+      // A run ends when the bud loses the hub, and the bud may not report it.
+      p->desired = "off";
       p->reported.reset();
       p->pending = false;
       p->runEndsAtMs = 0;

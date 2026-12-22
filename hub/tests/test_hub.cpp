@@ -481,6 +481,20 @@ int main() {
     CHECK(r.tx.sent[0].durationSeconds == 10);
   });
 
+  test("watering action runs again after the bud restarts mid-run", [] {
+    Rig r;
+    r.up();
+    CommandResult c = r.on();
+    r.hub.onOutputReport("plant-pump", "on", c.command.id);
+    r.hub.setBudOnline("windowsill", false);
+    r.hub.setBudOnline("windowsill", true);  // reports no pump state
+    r.advance(30 * 60 * 1000);
+    r.refresh();
+    r.hub.tick();
+    CHECK(r.tx.sent.size() == 2);
+    CHECK(r.tx.sent.back().state == "on");
+  });
+
   test("watering action skips when soil is wet", [] {
     Rig r;
     r.up(55, 60);

@@ -135,13 +135,18 @@ class Rig {
     return m;
   }
 
-  // Connects and runs the start-up exchange from shared/ble_transport.md.
-  void Connect(double soil = 50) {
+  // Connects a bud that describes its parts and reports no pump state.
+  void ConnectWithoutPumpState() {
     session_.OnConnected();
     Step();
     FromBud(Hello());
     FromBud(Describe(kSoil, 0x0001));
     FromBud(Describe(kPump, 0x0002));
+  }
+
+  // Connects and runs the start-up exchange from shared/ble_transport.md.
+  void Connect(double soil = 50) {
+    ConnectWithoutPumpState();
     FromBud(Applied(false));
     FromBud(Reading(kSoil, static_cast<int32_t>(soil * 1000)));
   }
@@ -363,6 +368,52 @@ int main() {
     r.Connect();
     CHECK(r.BudOnline());
     CHECK(r.GetPart("plant-pump").reported == std::string("off"));
+  });
+
+  mitty_check::Run("the pump can run again after a restart mid-run", [] {
+    Rig r;
+    r.Connect();
+    bud::Message cmd;
+    r.PumpOn(&cmd);
+    r.FromBud(Rig::Ack(cmd.counter));
+    r.FromBud(Rig::Applied(true));
+    r.Disconnect();
+    CHECK(r.GetPart("plant-pump").desired == "off");
+    r.bud_counter = 0;
+    r.ConnectWithoutPumpState();
+    CHECK(r.PumpOn(&cmd).ok);
+    CHECK(cmd.type == bud::MessageType::kCommand && cmd.value.number == 1);
+  });
+
+  mitty_check::Run("the pump can run again after a restart before APPLIED", [] {
+    Rig r;
+    r.Connect();
+    bud::Message cmd;
+    const CommandResult first = r.PumpOn(&cmd);
+    r.Disconnect();
+    CHECK(r.hub.getCommand(first.command.id)->reason == "bud_offline");
+    r.bud_counter = 0;
+    r.ConnectWithoutPumpState();
+    CHECK(r.PumpOn(&cmd).ok);
+    CHECK(cmd.type == bud::MessageType::kCommand && cmd.value.number == 1);
+  });
+
+  mitty_check::Run("a pump still on after a reconnect is stopped", [] {
+    Rig r;
+    r.Connect();
+    bud::Message cmd;
+    r.PumpOn(&cmd);
+    r.FromBud(Rig::Ack(cmd.counter));
+    r.FromBud(Rig::Applied(true));
+    r.Disconnect();
+    r.ConnectWithoutPumpState();
+    std::vector<bud::Message> sent = r.FromBud(Rig::Applied(true));
+    for (const bud::Message& m : r.Replies()) sent.push_back(m);
+    int offs = 0;
+    for (const bud::Message& m : sent) {
+      if (m.type == bud::MessageType::kCommand && m.value.number == 0) ++offs;
+    }
+    CHECK(offs == 1);
   });
 
   mitty_check::Run("counter rules: duplicate, outdated, stale reply", [] {
