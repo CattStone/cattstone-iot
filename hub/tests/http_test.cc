@@ -216,16 +216,19 @@ void TestInvalidBindAddress() {
 
 void TestRequestReachesHandler() {
   TestServer server;
-  const Response response = Exchange(
-      server.port(),
-      "PUT /a%20b+c?x=1+2&y=%20 HTTP/1.1\r\nX-Mixed-Case: Some Value\r\n"
-      "Content-Length: 5\r\n\r\nhello and more");
+  const Response response =
+      Exchange(server.port(),
+               "PUT /a%20b+c?x=1+2&y=%20 HTTP/1.1\r\nX-Mixed-Case: \t Some "
+               "Value \t\r\nX-Blank:  \r\n"
+               "Content-Length: 5 \r\n\r\nhello and more");
   CHECK(response.status == 200);
   const HttpRequest request = server.last_request();
   CHECK(request.method == "PUT");
   CHECK(request.path == "/a b+c");
   CHECK(request.query == "x=1+2&y=%20");
   CHECK(request.header("x-mixed-case") == "Some Value");
+  CHECK(request.headers.count("x-blank") == 1);
+  CHECK(request.header("x-blank").empty());
   CHECK(request.body == "hello");
 }
 

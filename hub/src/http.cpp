@@ -53,6 +53,13 @@ std::map<std::string, std::string> parseQuery(const std::string& query) {
   return out;
 }
 
+std::string trim(const std::string& s) {
+  const char* space = " \t";
+  size_t start = s.find_first_not_of(space);
+  if (start == std::string::npos) return "";
+  return s.substr(start, s.find_last_not_of(space) - start + 1);
+}
+
 static const char* reasonPhrase(int status) {
   switch (status) {
     case 101:
@@ -258,8 +265,7 @@ void HttpServer::serve(int fd) {
       std::string name = line.substr(0, colon);
       std::transform(name.begin(), name.end(), name.begin(),
                      [](unsigned char c) { return std::tolower(c); });
-      size_t vs = line.find_first_not_of(" \t", colon + 1);
-      req.headers[name] = vs == std::string::npos ? "" : line.substr(vs);
+      req.headers[name] = trim(line.substr(colon + 1));
     }
     if (e == std::string::npos) break;
     pos = e + 2;

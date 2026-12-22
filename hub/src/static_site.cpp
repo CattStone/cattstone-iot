@@ -70,12 +70,6 @@ void addSecurityHeaders(HttpResponse& r) {
 
 // Whether an Accept-Encoding value lists gzip with a nonzero weight.
 bool acceptsGzip(const std::string& acceptEncoding) {
-  auto trim = [](std::string s) {
-    const char* space = " \t";
-    size_t start = s.find_first_not_of(space);
-    if (start == std::string::npos) return std::string();
-    return s.substr(start, s.find_last_not_of(space) - start + 1);
-  };
   std::stringstream items(toLower(acceptEncoding));
   std::string item;
   while (std::getline(items, item, ',')) {

@@ -67,5 +67,7 @@ class HttpServer {
 // Decodes percent escapes and leaves a plus sign alone.
 std::string urlDecode(const std::string& s);
 std::map<std::string, std::string> parseQuery(const std::string& query);
+// Removes spaces and tabs from both ends.
+std::string trim(const std::string& s);
 
 }  // namespace mitty
