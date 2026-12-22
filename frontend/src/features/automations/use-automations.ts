@@ -1,6 +1,9 @@
 import {useEffect, useReducer, useState} from 'react';
 
 import {HUB_MODE} from '@/features/hub/token.ts';
+import {hubRoutines} from '@/features/routines/hub-routines.ts';
+import {localRoutines} from '@/features/routines/local-routines.ts';
+import {withPlacement, type Routine} from '@/features/routines/routines.ts';
 
 import {newDraft, toRule, type Draft, type Shape} from './draft.ts';
 import type {Automation, Rule} from './format.ts';
@@ -12,6 +15,26 @@ import {localRules, upsert, type Loaded} from './storage.ts';
 // automations go through `storage`, and the page changes only after it
 // accepts them.
 const storage = HUB_MODE ? hubRules : localRules;
+const routineStorage = HUB_MODE ? hubRoutines : localRoutines;
+
+/** What the page holds once everything has loaded. */
+interface Saved extends Loaded {
+  routines: Routine[];
+}
+
+function initial(): Saved | null {
+  const loaded = storage.initial();
+  const routines = routineStorage.initial();
+  return loaded && routines && {...loaded, routines};
+}
+
+async function load(): Promise<Saved> {
+  const [loaded, routines] = await Promise.all([
+    storage.load(),
+    routineStorage.load(),
+  ]);
+  return {...loaded, routines};
+}
 
 /**
  * The key problemOf uses for a problem adding an automation, which has no id
@@ -66,22 +89,23 @@ export function oneAtATime(onChange: () => void) {
   };
 }
 
-/** Loads the stored automations into the page, or the reason it could not. */
+/**
+ * Loads the stored automations and routines into the page, or the reason it
+ * could not.
+ */
 function loadInto(
-  setSaved: (loaded: Loaded) => void,
+  setSaved: (saved: Saved) => void,
   setLoadError: (message: string | undefined) => void,
 ) {
   // problemFrom gives nothing for a lost sign-in, which brings back the
   // sign-in screen on its own.
-  return storage
-    .load()
-    .then(setSaved, (error: unknown) =>
-      setLoadError(problemFrom(error)?.message),
-    );
+  return load().then(setSaved, (error: unknown) =>
+    setLoadError(problemFrom(error)?.message),
+  );
 }
 
 export function useAutomations() {
-  const [saved, setSaved] = useState(storage.initial);
+  const [saved, setSaved] = useState(initial);
   const [loadError, setLoadError] = useState<string>();
   const [drafts, setDrafts] = useState<Record<string, Draft[]>>({});
   const [problems, setProblems] = useState<Record<string, Problem | null>>({});
@@ -108,7 +132,7 @@ export function useAutomations() {
   function write(
     key: string,
     action: () => Promise<void>,
-    change: (automations: Automation[]) => Automation[],
+    change: (saved: Saved) => Saved,
   ) {
     return writes.run(key, async () => {
       try {
@@ -117,27 +141,47 @@ export function useAutomations() {
         setProblems(all => ({...all, [key]: problemFrom(error)}));
         return false;
       }
-      setSaved(
-        loaded =>
-          loaded && {
-            ...loaded,
-            doc: {...loaded.doc, automations: change(loaded.doc.automations)},
-          },
-      );
+      setSaved(current => current && change(current));
       setProblems(all => ({...all, [key]: null}));
       return true;
     });
   }
 
-  const replace = (next: Automation) => (list: Automation[]) =>
-    list.map(a => (a.id === next.id ? next : a));
+  /** A change to the automations alone, for `write`. */
+  const inList =
+    (change: (list: Automation[]) => Automation[]) =>
+    (current: Saved): Saved => ({
+      ...current,
+      doc: {...current.doc, automations: change(current.doc.automations)},
+    });
+
+  /**
+   * Puts an automation in a routine, or in none. Does nothing where routines
+   * are read-only.
+   */
+  async function place(id: string, routineId: string | null) {
+    const {place: store} = routineStorage;
+    if (!store) return;
+    await write(
+      id,
+      () => store(id, routineId),
+      current => ({
+        ...current,
+        routines: withPlacement(current.routines, id, routineId),
+      }),
+    );
+  }
 
   /** Stores the automation with its rules changed. */
   const putRules = (id: string, change: (rules: Rule[]) => Rule[]) => {
     const automation = automations.find(a => a.id === id);
     if (!automation) return Promise.resolve(false);
     const next = {...automation, rules: change(automation.rules)};
-    return write(id, () => storage.put(next), replace(next));
+    return write(
+      id,
+      () => storage.put(next),
+      inList(list => upsert(list, next)),
+    );
   };
 
   const changeDrafts = (id: string, change: (list: Draft[]) => Draft[]) =>
@@ -152,16 +196,20 @@ export function useAutomations() {
   return {
     status,
     automations,
+    routines: saved?.routines ?? [],
     draftsOf,
     problemOf: (key: string) => problems[key] ?? null,
     /** Whether a write under this key is waiting for storage. */
     busy: writes.busy,
 
     /**
-     * Adds an automation and returns its id, or undefined when storage refused
-     * it.
+     * Adds an automation to a routine, or to none. Returns its id, or undefined
+     * when storage refused it.
      */
-    async addAutomation(name: string): Promise<string | undefined> {
+    async addAutomation(
+      name: string,
+      routineId: string | null,
+    ): Promise<string | undefined> {
       const id = newId(
         name,
         automations.map(a => a.id),
@@ -170,21 +218,29 @@ export function useAutomations() {
       const added = await write(
         NEW_AUTOMATION,
         () => storage.create(automation),
-        list => [...list, automation],
+        inList(list => [...list, automation]),
       );
       // A taken id means another device added one: show it, so the next try
       // picks a free id.
-      if (!added) void loadInto(setSaved, setLoadError);
-      return added ? id : undefined;
+      if (!added) {
+        void loadInto(setSaved, setLoadError);
+        return undefined;
+      }
+      // Ids come from names, so this also replaces whatever placement an
+      // earlier automation with the same id left behind.
+      await place(id, routineId);
+      return id;
     },
 
     async deleteAutomation(id: string) {
       const removed = await write(
         id,
         () => storage.remove(id),
-        list => list.filter(a => a.id !== id),
+        inList(list => list.filter(a => a.id !== id)),
       );
-      if (removed) changeDrafts(id, () => []);
+      if (!removed) return;
+      changeDrafts(id, () => []);
+      await place(id, null);
     },
 
     addDraft(automationId: string, shape: Shape): Draft {

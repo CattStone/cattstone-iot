@@ -1,11 +1,11 @@
-import {useState, type FormEvent} from 'react';
+import {useState} from 'react';
 
 import {EmptyState} from '@/components/EmptyState.tsx';
 import {LinkButton} from '@/components/LinkButton.tsx';
 import {Notice} from '@/components/Notice.tsx';
 import {Button} from '@/components/ui/button.tsx';
 import {Card} from '@/components/ui/card.tsx';
-import {Input} from '@/components/ui/input.tsx';
+import {AutomationsSidebar} from '@/features/automations/AutomationsSidebar.tsx';
 import {
   fromRule,
   newDraft,
@@ -14,6 +14,7 @@ import {
   type Shape,
 } from '@/features/automations/draft.ts';
 import type {Automation} from '@/features/automations/format.ts';
+import {groupByRoutine} from '@/features/automations/grouping.ts';
 import type {Phrasebook} from '@/features/automations/phrasebook.ts';
 import {RuleCard, Sentence} from '@/features/automations/RuleCard.tsx';
 import {firstHole, openerKey} from '@/features/automations/sentence.ts';
@@ -29,12 +30,14 @@ export function AutomationsPage() {
   const store = useAutomations();
   const [selectedId, setSelectedId] = useState<string>();
 
+  const groups = groupByRoutine(store.automations, store.routines);
   const automation =
-    store.automations.find(a => a.id === selectedId) ?? store.automations[0];
+    store.automations.find(a => a.id === selectedId) ??
+    groups.flatMap(group => group.automations)[0];
   const {status} = store;
 
-  const addAutomation = async (name: string) => {
-    const id = await store.addAutomation(name);
+  const addAutomation = async (name: string, routineId: string | null) => {
+    const id = await store.addAutomation(name, routineId);
     if (id) setSelectedId(id);
   };
 
@@ -46,36 +49,14 @@ export function AutomationsPage() {
       )}
     >
       <h1 className="sr-only">Automations</h1>
-      <nav
-        className={cn(
-          'flex flex-col gap-1 border-sidebar-border bg-sidebar px-4 py-6',
-          'text-sidebar-foreground max-md:border-b md:border-r md:pt-9',
-          'md:pr-4 md:pl-8',
-        )}
-        aria-label="Automations"
+      <AutomationsSidebar
+        groups={groups}
+        selectedId={automation?.id}
+        onSelect={setSelectedId}
+        onAdd={addAutomation}
       >
-        {store.automations.map(a => {
-          const current = a.id === automation?.id;
-          return (
-            <Button
-              key={a.id}
-              variant={current ? 'default' : 'ghost'}
-              className={cn(
-                'h-auto min-h-8 justify-start rounded-xl px-3 py-1 text-left',
-                'font-serif text-[15px] font-normal whitespace-normal',
-                '[overflow-wrap:anywhere]',
-                !current && 'text-sidebar-foreground hover:bg-sidebar-accent',
-              )}
-              aria-current={current ? 'page' : undefined}
-              onClick={() => setSelectedId(a.id)}
-            >
-              {a.name}
-            </Button>
-          );
-        })}
-        <NewAutomation onAdd={addAutomation} />
         <Problem text={store.problemOf(NEW_AUTOMATION)?.message} />
-      </nav>
+      </AutomationsSidebar>
 
       <div className="max-w-[60rem] min-w-0 px-4 py-6 md:px-8 md:pt-9">
         {status === 'loading' ? (
@@ -277,53 +258,5 @@ function ShapeTrace({shape}: {shape: Shape}) {
         </>
       )}
     </svg>
-  );
-}
-
-/** "New automation", which asks for a name in place. */
-function NewAutomation({onAdd}: {onAdd: (name: string) => void}) {
-  const [naming, setNaming] = useState(false);
-  const [name, setName] = useState('');
-  const close = () => {
-    setNaming(false);
-    setName('');
-  };
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    if (!name.trim()) return;
-    onAdd(name.trim());
-    close();
-  };
-  if (!naming) {
-    return (
-      <LinkButton
-        className="mt-1 min-h-8 self-start px-3"
-        onClick={() => setNaming(true)}
-      >
-        New automation
-      </LinkButton>
-    );
-  }
-  return (
-    <form className="mt-1 flex gap-1 px-1" onSubmit={submit}>
-      <Input
-        autoFocus
-        value={name}
-        placeholder="Name"
-        aria-label="New automation name"
-        className="h-8 bg-background font-serif text-[15px] md:text-[15px]"
-        onChange={event => setName(event.target.value)}
-        onKeyDown={event => event.key === 'Escape' && close()}
-        onBlur={() => !name.trim() && close()}
-      />
-      <Button
-        type="submit"
-        variant="outline"
-        className="h-8"
-        disabled={!name.trim()}
-      >
-        Add
-      </Button>
-    </form>
   );
 }
