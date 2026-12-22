@@ -4,6 +4,8 @@ on:
   pull_request:
     types: [opened, edited, synchronize, reopened]
 
+permissions: {}
+
 jobs:
   validate-branch:
     # Dependabot names its own branches and cannot follow the convention.
@@ -11,8 +13,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Validate branch name
+        env:
+          BRANCH_NAME: ${{ github.head_ref }}
         run: |
-          BRANCH_NAME="${{ github.head_ref }}"
           # Pattern: <layer>/<type>/<description>
           REGEX="^(docs|backend|frontend|middleware|firmware)/(fix|feature|perf|chore)/[a-z0-9]+(-[a-z0-9]+)*$"
           
