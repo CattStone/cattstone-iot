@@ -277,7 +277,7 @@ void TestMalformedRequests() {
   CHECK(Exchange(server.port(),
                  "POST / HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n")
             .IsError(400, "bad_request"));
-  for (const char* length : {"abc", "5x"}) {
+  for (const char* length : {"abc", "5x", "-1", "+5", "5, 5", ""}) {
     CHECK(Exchange(server.port(), PostWithLength(length))
               .IsError(400, "bad_request"));
   }
@@ -302,6 +302,8 @@ void TestBodyLimit() {
   CHECK(
       Exchange(server.port(), PostWithLength(std::to_string(kMaxBodyBytes + 1)))
           .IsError(413, "body_too_large"));
+  CHECK(Exchange(server.port(), PostWithLength("99999999999999999999"))
+            .IsError(413, "body_too_large"));
   CHECK(server.handled() == 1);
 }
 

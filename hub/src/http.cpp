@@ -279,15 +279,16 @@ void HttpServer::serve(int fd) {
     return;
   }
   size_t contentLength = 0;
-  std::string cl = req.header("content-length");
-  if (!cl.empty()) {
-    char* end = nullptr;
-    unsigned long long v = std::strtoull(cl.c_str(), &end, 10);
-    if (end == cl.c_str() || *end != '\0') {
+  auto lengthHeader = req.headers.find("content-length");
+  if (lengthHeader != req.headers.end()) {
+    const std::string& cl = lengthHeader->second;
+    if (cl.empty() || cl.find_first_not_of("0123456789") != std::string::npos) {
       writeResponse(
           fd, errorResponse(400, "bad_request", "Invalid Content-Length."));
       return;
     }
+    // An overflowing length becomes the largest value, so it is over the limit.
+    unsigned long long v = std::strtoull(cl.c_str(), nullptr, 10);
     if (v > kMaxBodyBytes) {
       writeResponse(fd, errorResponse(413, "body_too_large",
                                       "Request body is too large."));
