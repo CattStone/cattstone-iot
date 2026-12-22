@@ -201,6 +201,8 @@ export function useAutomations() {
     problemOf: (key: string) => problems[key] ?? null,
     /** Whether a write under this key is waiting for storage. */
     busy: writes.busy,
+    /** Moves an automation to a routine. Absent when routines are read-only. */
+    moveAutomation: routineStorage.place && place,
 
     /**
      * Adds an automation to a routine, or to none. Returns its id, or undefined
