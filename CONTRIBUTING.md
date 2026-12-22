@@ -10,7 +10,11 @@ Contributors may not work on issues that are not assigned to them. Work on an is
 
 ## Pull Requests
 
-### PR Reviews
+### Limits
+
+Each contributor can have no more than 5 PRs open at a time. Opening more than that may result in PRs being closed without review.
+
+### Reviews
 
 Pull requests require at least one review from someone other than the author of the pull request.
 
