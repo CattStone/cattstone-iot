@@ -104,7 +104,12 @@ describe('createHubPartsSource', () => {
       'Limit pump to 30 seconds per run',
     ]);
     expect(snapshot.routines).toEqual([
-      {id: 'fern', name: 'Fern', partIds: ['soil', 'pump']},
+      {
+        id: 'fern',
+        name: 'Fern',
+        partIds: ['soil', 'pump'],
+        automationIds: [],
+      },
     ]);
     expect(snapshot.notices).toEqual(['Pump is offline.']);
   });

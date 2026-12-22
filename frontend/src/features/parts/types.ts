@@ -1,3 +1,5 @@
+import type {Routine} from '@/features/routines/routines.ts';
+
 /** UI-facing types, intentionally independent of the future hub wire format. */
 export type ConnectionStatus = 'online' | 'offline' | 'unknown';
 export type PartKind = 'sensor' | 'actor';
@@ -54,11 +56,6 @@ export interface Hub {
   id: string;
   name: string;
   status: ConnectionStatus;
-}
-export interface Routine {
-  id: string;
-  name: string;
-  partIds: string[];
 }
 export interface PartsSnapshot {
   updatedAt: string;

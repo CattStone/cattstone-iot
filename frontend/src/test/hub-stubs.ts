@@ -1,16 +1,22 @@
 import {vi} from 'vitest';
 
 /**
- * Stands in for the browser's sessionStorage and window, which Vitest's node
- * environment lacks.
+ * Stands in for one of the browser's storages, which Vitest's node environment
+ * lacks, and returns what it holds.
  */
-export function stubBrowser() {
+export function stubStorage(name: 'localStorage' | 'sessionStorage') {
   const store = new Map<string, string>();
-  vi.stubGlobal('sessionStorage', {
+  vi.stubGlobal(name, {
     getItem: (key: string) => store.get(key) ?? null,
     setItem: (key: string, value: string) => void store.set(key, value),
     removeItem: (key: string) => void store.delete(key),
   });
+  return store;
+}
+
+/** Stands in for the browser's sessionStorage and window. */
+export function stubBrowser() {
+  stubStorage('sessionStorage');
   vi.stubGlobal('window', new EventTarget());
 }
 

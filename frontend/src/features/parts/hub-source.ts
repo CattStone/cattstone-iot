@@ -1,5 +1,9 @@
 import {hubRequest} from '@/features/hub/request.ts';
 import {HubAuthError} from '@/features/hub/token.ts';
+import {
+  routinesFromBuilds,
+  type WireBuild,
+} from '@/features/routines/hub-routines.ts';
 
 import type {
   ConnectionStatus,
@@ -42,11 +46,6 @@ interface WireBud {
   id: string;
   name: string;
   online: boolean;
-  partIds: string[];
-}
-interface WireBuild {
-  id: string;
-  name: string;
   partIds: string[];
 }
 interface WireFault {
@@ -310,11 +309,7 @@ export function createHubPartsSource(baseUrl = ''): PartsDataSource {
       parts: space.parts.map((part, index) =>
         toPart(part, buildNames, histories[index]),
       ),
-      routines: space.builds.map(build => ({
-        id: build.id,
-        name: build.name,
-        partIds: build.partIds,
-      })),
+      routines: routinesFromBuilds(space.builds),
       notices: space.faults.map(fault => fault.message),
     };
     return snapshot;

@@ -1,5 +1,8 @@
+import {localRoutines} from '@/features/routines/local-routines.ts';
+
 import type {
   HistoryPoint,
+  Part,
   PartsDataSource,
   PartsSnapshot,
   ReadingValue,
@@ -14,7 +17,10 @@ const history = (values: number[], minutesApart = 15): HistoryPoint[] =>
     value,
   }));
 
-const seed: PartsSnapshot = {
+/** The demo's space. Its routines, and so who uses a part, are stored apart. */
+const seed: Omit<PartsSnapshot, 'parts' | 'routines'> & {
+  parts: Omit<Part, 'usedBy'>[];
+} = {
   updatedAt: new Date(now).toISOString(),
   hub: {id: 'hub-1', name: 'Mitty Hub', status: 'online'},
   buds: [
@@ -23,9 +29,9 @@ const seed: PartsSnapshot = {
       name: 'Window Bud',
       status: 'online',
       sockets: [
-        {id: 'a0', label: 'Socket 1', partId: 'soil-1'},
-        {id: 'd1', label: 'Socket 2', partId: 'pump-1'},
-        {id: 'a2', label: 'Socket 3', partId: null},
+        {id: 'a0', label: 'Socket 1', partId: 'fern-soil'},
+        {id: 'd1', label: 'Socket 2', partId: 'plant-pump'},
+        {id: 'a2', label: 'Socket 3', partId: 'tank'},
       ],
       fallbackActions: [
         'Turn the pump off if the hub connection is lost',
@@ -45,14 +51,13 @@ const seed: PartsSnapshot = {
   ],
   parts: [
     {
-      id: 'soil-1',
-      name: 'Soil moisture',
+      id: 'fern-soil',
+      name: 'Fern soil',
       type: 'Capacitive moisture sensor',
       kind: 'sensor',
       status: 'online',
       budId: 'bud-1',
       socket: 'a0',
-      usedBy: ['Basil'],
       metrics: [
         {
           id: 'moisture',
@@ -69,14 +74,36 @@ const seed: PartsSnapshot = {
       ],
     },
     {
-      id: 'pump-1',
-      name: 'Water pump',
+      id: 'tank',
+      name: 'Tank',
+      type: 'Water level sensor',
+      kind: 'sensor',
+      status: 'online',
+      budId: 'bud-1',
+      socket: 'a2',
+      metrics: [
+        {
+          id: 'level',
+          label: 'Level',
+          kind: 'reading',
+          value: 68,
+          unit: '%',
+          format: 'level',
+          min: 0,
+          max: 100,
+          thresholds: [{value: 15, label: 'Pump stops below'}],
+          history: history([74, 74, 73, 73, 72, 72, 70, 69, 68]),
+        },
+      ],
+    },
+    {
+      id: 'plant-pump',
+      name: 'Plant pump',
       type: '5V pump',
       kind: 'actor',
       status: 'online',
       budId: 'bud-1',
       socket: 'd1',
-      usedBy: ['Basil'],
       metrics: [
         {
           id: 'power',
@@ -106,7 +133,6 @@ const seed: PartsSnapshot = {
       status: 'online',
       budId: 'bud-2',
       socket: 'i2c0',
-      usedBy: ['Shelf plants'],
       metrics: [
         {
           id: 'temperature',
@@ -140,7 +166,6 @@ const seed: PartsSnapshot = {
       status: 'online',
       budId: 'bud-2',
       socket: 'pwm1',
-      usedBy: ['Shelf plants'],
       metrics: [
         {
           id: 'brightness',
@@ -158,10 +183,6 @@ const seed: PartsSnapshot = {
       ],
     },
   ],
-  routines: [
-    {id: 'basil', name: 'Basil', partIds: ['soil-1', 'pump-1']},
-    {id: 'shelf', name: 'Shelf plants', partIds: ['temp-1', 'light-1']},
-  ],
 };
 
 /** In-memory demo only. No hardware commands are sent. */
@@ -169,7 +190,15 @@ export function createDemoPartsSource(): PartsDataSource {
   const data = structuredClone(seed);
   return {
     async getSnapshot() {
-      return structuredClone(data);
+      const routines = await localRoutines.load();
+      const snapshot = structuredClone(data);
+      const parts = snapshot.parts.map(part => ({
+        ...part,
+        usedBy: routines
+          .filter(routine => routine.partIds.includes(part.id))
+          .map(routine => routine.name),
+      }));
+      return {...snapshot, parts, routines};
     },
     async setControl(partId: string, metricId: string, value: ReadingValue) {
       const metric = data.parts

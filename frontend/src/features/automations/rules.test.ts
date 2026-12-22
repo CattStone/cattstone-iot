@@ -24,7 +24,7 @@ import {
 } from './sentence.ts';
 import {HubError} from '@/features/hub/request.ts';
 import {HubAuthError, setHubToken} from '@/features/hub/token.ts';
-import {stubBrowser, stubFetch} from '@/test/hub-stubs.ts';
+import {stubBrowser, stubFetch, stubStorage} from '@/test/hub-stubs.ts';
 
 import {hubRules, problemFrom} from './hub-rules.ts';
 import {load, localRules, SAMPLE} from './storage.ts';
@@ -538,11 +538,7 @@ describe('localRules', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('keeps automations across a reload', async () => {
-    const store = new Map<string, string>();
-    vi.stubGlobal('localStorage', {
-      getItem: (key: string) => store.get(key) ?? null,
-      setItem: (key: string, value: string) => void store.set(key, value),
-    });
+    stubStorage('localStorage');
     const automation = {id: 'lights', name: 'Lights', rules: []};
     await localRules.put(automation);
     const ids = () => localRules.initial()?.doc.automations.map(a => a.id);

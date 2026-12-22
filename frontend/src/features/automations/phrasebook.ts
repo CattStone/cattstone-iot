@@ -69,6 +69,7 @@ export const DEMO_PHRASEBOOK: Phrasebook = {
       ...PERCENT,
     },
     {id: 'tank', name: 'Tank', noun: 'level', unit: '%', ...PERCENT},
+    {id: 'temp-1', name: 'Air sensor', noun: 'temperature', unit: '°C'},
   ],
   controls: [
     {
